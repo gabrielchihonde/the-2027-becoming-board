@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111313">
+  <title>2027 Aesthetic Vision Board Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111313;
+      --panel: #1a1e1d;
+      --panel-2: #202523;
+      --line: rgba(255,255,255,.09);
+      --text: #f3f0e9;
+      --muted: #a4aaa3;
+      --accent: #d5b995;
+      --accent-ink: #211b16;
+      --radius: 20px;
+      font-family: "DM Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(ellipse at 15% 0%, #252a27 0, transparent 38%), var(--bg);
+    }
+    button, input, textarea, select { font: inherit; }
+    .topbar {
+      min-height: 76px; padding: 16px clamp(18px, 4vw, 56px);
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      border-bottom: 1px solid var(--line); background: rgba(17,19,19,.82);
+      backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 5;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(145deg, #e9d9c2, #a98b6a); color: #282018;
+      font-family: "Caveat", cursive; font-size: 25px; font-weight: 700; flex: 0 0 auto;
+    }
+    h1 { font-size: clamp(15px, 2vw, 19px); margin: 0; letter-spacing: -.035em; font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .engine-badge {
+      color: #d9c5a9; border: 1px solid rgba(217,197,169,.3); background: rgba(217,197,169,.08);
+      border-radius: 999px; padding: 7px 11px; font-size: 11px; font-weight: 700;
+      letter-spacing: .08em; white-space: nowrap;
+    }
+    .ghost-btn, .primary-btn, .secondary-btn {
+      border: 0; cursor: pointer; border-radius: 12px; transition: transform .2s, background .2s, opacity .2s;
+    }
+    .ghost-btn { background: transparent; border: 1px solid var(--line); color: var(--text); padding: 10px 14px; font-size: 12px; }
+    .ghost-btn:hover, .secondary-btn:hover { background: rgba(255,255,255,.08); }
+    button:active { transform: translateY(1px) scale(.99); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid #d9bd98; outline-offset: 3px;
+    }
+    main {
+      width: min(1600px, 100%); margin: 0 auto; padding: clamp(18px, 3vw, 38px);
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, .8fr); gap: 24px;
+      align-items: start;
+    }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 13px; }
+    .section-heading h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: #c4c9c2; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .viewer-card, .studio-card {
+      background: linear-gradient(155deg, rgba(255,255,255,.045), rgba(255,255,255,.012)), var(--panel);
+      border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(14px, 2vw, 22px);
+      box-shadow: 0 22px 70px rgba(0,0,0,.2);
+    }
+    .viewer-shell {
+      position: relative; overflow: hidden; border-radius: 13px; background: #d8cdbb;
+      aspect-ratio: 16 / 9; box-shadow: 0 12px 36px rgba(0,0,0,.3);
+    }
+    .viewer-shell img, .viewer-shell canvas {
+      position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+      object-fit: contain; opacity: 1; transition: opacity .35s ease;
+    }
+    .viewer-shell canvas { opacity: 0; pointer-events: none; }
+    .viewer-shell.show-canvas canvas { opacity: 1; }
+    .viewer-shell.show-canvas img { opacity: 0; }
+    .viewer-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 13px; color: var(--muted); font-size: 11px; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; background: #a8c49f; border-radius: 50%; margin-right: 7px; box-shadow: 0 0 10px #a8c49f; }
+    .studio-card { position: sticky; top: 96px; }
+    .studio-intro { color: var(--muted); font-size: 12px; line-height: 1.6; margin: -3px 0 20px; }
+    .field { margin: 0 0 18px; }
+    .field label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: #e4e3dc; }
+    .field label small { color: var(--muted); font-weight: 400; }
+    .dropzone {
+      min-height: 128px; border: 1px dashed rgba(225,211,190,.38); border-radius: 14px;
+      background: rgba(255,255,255,.025); display: grid; place-items: center; text-align: center;
+      padding: 18px; cursor: pointer; transition: border .2s, background .2s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: #d9bd98; background: rgba(217,189,152,.08); }
+    .upload-icon { width: 34px; height: 34px; display: grid; place-items: center; margin: 0 auto 8px; border-radius: 11px; background: rgba(217,189,152,.12); color: #dfc5a4; font-size: 19px; }
+    .dropzone strong { display: block; font-size: 12px; margin-bottom: 4px; }
+    .dropzone span { color: var(--muted); font-size: 10px; }
+    #photoInput { display: none; }
+    .file-summary { margin-top: 8px; color: #c9b99f; font-size: 11px; min-height: 14px; }
+    textarea, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #141817; color: var(--text);
+      padding: 12px 13px; font-size: 12px; line-height: 1.6; resize: vertical;
+    }
+    textarea { min-height: 124px; }
+    textarea::placeholder { color: #737b74; }
+    select { appearance: none; cursor: pointer; padding-right: 38px; }
+    .select-wrap { position: relative; }
+    .select-wrap:after { content: "⌄"; position: absolute; right: 14px; top: 8px; color: var(--muted); pointer-events: none; font-size: 18px; }
+    .hint { color: var(--muted); font-size: 10px; margin-top: 7px; line-height: 1.5; }
+    .actions { display: grid; gap: 9px; margin-top: 22px; }
+    .primary-btn {
+      min-height: 48px; padding: 13px 16px; background: linear-gradient(135deg, #e5d3b8, #c3a17c);
+      color: #211b16; font-weight: 700; font-size: 12px; box-shadow: 0 8px 24px rgba(184,145,103,.16);
+    }
+    .primary-btn:hover { background: linear-gradient(135deg, #f0dfc6, #d0ad87); }
+    .secondary-btn { min-height: 44px; padding: 11px 16px; color: #e9e6de; background: rgba(255,255,255,.045); border: 1px solid var(--line); font-size: 12px; font-weight: 600; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .status { min-height: 18px; margin: 11px 0 0; color: #b8c8ad; font-size: 11px; line-height: 1.5; }
+    .footer-note { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line); color: #7f8780; font-size: 10px; line-height: 1.6; }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; max-width: 760px; }
+      .studio-card { position: static; }
+    }
+    @media (max-width: 560px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .header-right { width: 100%; justify-content: space-between; }
+      .ghost-btn { padding: 9px 10px; }
+      main { padding: 15px; gap: 16px; }
+      .viewer-meta { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">27</div>
+      <h1>2027 Aesthetic Vision Board Studio</h1>
+    </div>
+    <div class="header-right">
+      <span class="engine-badge">✦ 1080p HD ENGINE</span>
+      <button class="ghost-btn" id="resetBtn" type="button">↺ View Creator's Sample Board</button>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="viewerTitle">
+      <div class="section-heading">
+        <h2 id="viewerTitle">Live board preview</h2>
+        <span>16:9 · 1920 × 1080</span>
+      </div>
+      <div class="viewer-card">
+        <div class="viewer-shell" id="viewerShell">
+          <!-- Keep sample-board.png beside index.html to show your own creator sample. -->
+          <img id="sampleImage" src="sample-board.png" alt="Creator's sample 2027 vision board">
+          <canvas id="boardCanvas" width="1920" height="1080" aria-label="Generated vision board"></canvas>
+        </div>
+        <div class="viewer-meta">
+          <span><i class="live-dot"></i><span id="previewLabel">Creator sample · ready to personalize</span></span>
+          <span>High-resolution canvas output</span>
+        </div>
+      </div>
+    </section>
+
+    <aside aria-labelledby="studioTitle">
+      <div class="section-heading">
+        <h2 id="studioTitle">Your creative studio</h2>
+        <span>01 / 03</span>
+      </div>
+      <div class="studio-card">
+        <p class="studio-intro">Gather the images, intentions and little reminders that make your next chapter feel real. Every shuffle creates a fresh composition.</p>
+
+        <div class="field">
+          <label for="photoInput">01 — Your inspiration photos <small>1–6 images</small></label>
+          <label class="dropzone" id="dropzone" for="photoInput">
+            <span>
+              <span class="upload-icon" aria-hidden="true">＋</span>
+              <strong>Drop photos here or browse files</strong>
+              <span>JPG, PNG, WEBP · Select up to 6 images</span>
+            </span>
+          </label>
+          <input id="photoInput" type="file" accept="image/*" multiple>
+          <div class="file-summary" id="fileSummary">No photos selected yet.</div>
+        </div>
+
+        <div class="field">
+          <label for="goals">02 — Your 2027 goals <small>one per line</small></label>
+          <textarea id="goals" placeholder="Build a career I feel proud of&#10;Explore somewhere new&#10;Make time for my health&#10;Save consistently and wisely"></textarea>
+          <div class="hint">Write a few clear intentions. Your words will appear as a paper-textured note on the board.</div>
+        </div>
+
+        <div class="field">
+          <label for="theme">03 — Choose your visual mood</label>
+          <div class="select-wrap">
+            <select id="theme">
+              <option value="auto">Auto-Match My Photo Colors (Default)</option>
+              <option value="oatmeal">Warm Oatmeal Linen</option>
+              <option value="rose">Soft Rose &amp; Cream</option>
+              <option value="stone">Minimalist Stone Gray</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary-btn" id="generateBtn" type="button">✦ Generate / Shuffle HD Vision Board</button>
+          <button class="secondary-btn" id="downloadBtn" type="button" disabled>↓ Download Full HD PNG (1920×1080)</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <div class="footer-note">Your photos stay in this browser session. The board is composed locally and exported as a lossless PNG — no account or paid API required.</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1920, H = 1080;
+      const canvas = document.getElementById("boardCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const sampleImage = document.getElementById("sampleImage");
+      const viewerShell = document.getElementById("viewerShell");
+      const photoInput = document.getElementById("photoInput");
+      const dropzone = document.getElementById("dropzone");
+      const fileSummary = document.getElementById("fileSummary");
+      const goalsInput = document.getElementById("goals");
+      const themeSelect = document.getElementById("theme");
+      const generateBtn = document.getElementById("generateBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const status = document.getElementById("status");
+      const previewLabel = document.getElementById("previewLabel");
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      let selectedFiles = [];
+      let generated = false;
+      let shuffleCount = 0;
+      let activeBitmaps = [];
+
+      const THEMES = {
+        oatmeal: { bg: "#e8dfcf", paper: "#f7f1e7", ink: "#494238", muted: "#827767", pin: "#b98269", tape: "rgba(192,157,119,.43)" },
+        rose:    { bg: "#ead8d5", paper: "#fff5ef", ink: "#574544", muted: "#967c78", pin: "#bd7f83", tape: "rgba(205,151,157,.42)" },
+        stone:   { bg: "#d9d9d4", paper: "#f3f2ed", ink: "#3f4442", muted: "#777d79", pin: "#858d88", tape: "rgba(151,160,154,.42)" }
+      };
+
+      // A small seeded palette adjustment keeps auto-match soft rather than oversaturated.
+      function rgbToHex({ r, g, b }) {
+        return "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+      }
+      function mix(a, b, amount) {
+        const A = hexToRgb(a), B = hexToRgb(b);
+        return rgbToHex({ r: A.r + (B.r - A.r) * amount, g: A.g + (B.g - A.g) * amount, b: A.b + (B.b - A.b) * amount });
+      }
+      function hexToRgb(hex) {
+        const n = parseInt(hex.replace("#", ""), 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      function extractPalette(bitmaps) {
+        const samples = [];
+        const swatch = document.createElement("canvas");
+        swatch.width = 48; swatch.height = 48;
+        const sctx = swatch.getContext("2d", { willReadFrequently: true });
+        bitmaps.forEach(bitmap => {
+          sctx.clearRect(0, 0, 48, 48);
+          sctx.drawImage(bitmap, 0, 0, 48, 48);
+          const pixels = sctx.getImageData(0, 0, 48, 48).data;
+          for (let i = 0; i < pixels.length; i += 32) {
+            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            if (max - min < 18 && max > 225) continue; // skip near-white highlights
+            samples.push({ r, g, b, sat: max - min, light: (r + g + b) / 3 });
+          }
+        });
+        if (!samples.length) return { bg: "#e5ddcf", paper: "#f8f2e8", ink: "#49433a", muted: "#847b6e", pin: "#b98970", tape: "rgba(183,151,118,.42)" };
+        samples.sort((a, b) => a.sat - b.sat);
+        const calm = samples.slice(0, Math.max(1, Math.floor(samples.length * .72)));
+        const avg = calm.reduce((o, p) => ({ r: o.r + p.r, g: o.g + p.g, b: o.b + p.b }), { r: 0, g: 0, b: 0 });
+        const mean = { r: avg.r / calm.length, g: avg.g / calm.length, b: avg.b / calm.length };
+        const base = rgbToHex(mean);
+        const bg = mix(base, "#eee5d7", .78);
+        const paper = mix(base, "#fffaf1", .9);
+        const pin = mix(base, "#a66f55", .35);
+        return { bg, paper, ink: mix(base, "#292721", .68), muted: mix(base, "#655e55", .52), pin, tape: hexToRgb(mix(base, "#ffffff", .45)) };
+      }
+
+      function activeTheme(bitmaps) {
+        const choice = themeSelect.value;
+        if (choice === "auto") {
+          const p = extractPalette(bitmaps);
+          return { ...p, tape: typeof p.tape === "string" ? p.tape : `rgba(${p.tape.r},${p.tape.g},${p.tape.b},.48)` };
+        }
+        return THEMES[choice];
+      }
+
+      function rand(min, max) { return min + Math.random() * (max - min); }
+      function roundedRect(c, x, y, w, h, r) {
+        c.beginPath(); c.roundRect(x, y, w, h, r);
+      }
+      function drawPaperGrain(theme) {
+        ctx.fillStyle = theme.bg; ctx.fillRect(0, 0, W, H);
+        // Subtle fibers and speckles make the flat background feel like tactile paper.
+        for (let i = 0; i < 2600; i++) {
+          const x = Math.random() * W, y = Math.random() * H;
+          ctx.fillStyle = Math.random() > .5 ? "rgba(90,75,55,.035)" : "rgba(255,255,255,.18)";
+          ctx.fillRect(x, y, rand(1, 4), rand(1, 2));
+        }
+        ctx.save();
+        ctx.globalAlpha = .07;
+        for (let x = 0; x < W; x += 8) {
+          ctx.strokeStyle = "#8b7c68"; ctx.lineWidth = .5;
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + rand(-2, 2), H); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function drawShadowFrame(bitmap, x, y, w, h, rotation, theme, index) {
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate(rotation);
+        ctx.shadowColor = "rgba(42,34,25,.24)";
+        ctx.shadowBlur = 24; ctx.shadowOffsetX = 3; ctx.shadowOffsetY = 13;
+        ctx.fillStyle = "#fffdf8";
+        ctx.fillRect(-w / 2 - 13, -h / 2 - 13, w + 26, h + 26);
+        ctx.shadowColor = "transparent";
+        // Cover crop: preserve aspect ratio and fill the photo window.
+        const scale = Math.max(w / bitmap.width, h / bitmap.height);
+        const sw = w / scale, sh = h / scale;
+        const sx = (bitmap.width - sw) / 2, sy = (bitmap.height - sh) / 2;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.clip();
+        ctx.drawImage(bitmap, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+        ctx.restore();
+        ctx.strokeStyle = "rgba(255,255,255,.72)"; ctx.lineWidth = 2;
+        ctx.strokeRect(-w / 2, -h / 2, w, h);
+        ctx.restore();
+        if (index % 2 === 0) drawPushPin(x + w * .5, y - 8, theme.pin);
+        else drawTape(x + w * .5 - 65, y - 22, theme.tape);
+      }
+      function drawPushPin(x, y, color) {
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 5;
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent";
+        const shine = mix(color, "#ffffff", .48);
+        ctx.fillStyle = shine; ctx.beginPath(); ctx.arc(x - 4, y - 4, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(45,35,28,.35)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y + 11); ctx.lineTo(x + 2, y + 24); ctx.stroke();
+        ctx.restore();
+      }
+      function drawTape(x, y, color) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rand(-.12, .12));
+        ctx.fillStyle = color; ctx.fillRect(-65, -12, 130, 25);
+        ctx.fillStyle = "rgba(255,255,255,.14)";
+        for (let i = -55; i < 65; i += 13) ctx.fillRect(i, -10, 5, 21);
+        ctx.restore();
+      }
+      function drawTitle(theme, x, y, align = "left", size = 104) {
+        ctx.save(); ctx.fillStyle = theme.ink; ctx.textAlign = align;
+        ctx.font = `600 ${size}px Caveat, cursive`;
+        ctx.shadowColor = "rgba(255,255,255,.35)"; ctx.shadowBlur = 2;
+        ctx.fillText("2027 Vision Board", x, y);
+        ctx.restore();
+      }
+      function wrapText(text, maxWidth, font) {
+        ctx.font = font;
+        const words = text.split(/\s+/); const lines = []; let line = "";
+        words.forEach(word => {
+          const test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; }
+          else line = test;
+        });
+        if (line) lines.push(line);
+        return lines;
+      }
+      function drawGoalNote(goals, theme, x, y, w, h) {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(-.018);
+        ctx.shadowColor = "rgba(40,32,25,.2)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 10;
+        ctx.fillStyle = theme.paper; roundedRect(ctx, 0, 0, w, h, 5); ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "rgba(120,100,75,.12)"; ctx.lineWidth = 1;
+        for (let yy = 65; yy < h - 20; yy += 39) {
+          ctx.beginPath(); ctx.moveTo(28, yy); ctx.lineTo(w - 28, yy); ctx.stroke();
+        }
+        ctx.fillStyle = theme.ink; ctx.textAlign = "left";
+        ctx.font = "700 25px 'Courier Prime', monospace"; ctx.fillText("MY 2027 INTENTIONS", 30, 46);
+        const lines = (goals.trim() || "Make room for what matters.").split(/\n+/).map(s => s.trim()).filter(Boolean);
+        ctx.font = "20px 'Courier Prime', monospace";
+        let yy = 91;
+        lines.slice(0, 9).forEach((goal, i) => {
+          const wrapped = wrapText(`${String(i + 1).padStart(2, "0")}  ${goal}`, w - 60, "20px 'Courier Prime', monospace");
+          wrapped.forEach(line => { if (yy < h - 20) { ctx.fillText(line, 30, yy); yy += 29; } });
+          yy += 5;
+        });
+        ctx.restore();
+      }
+      const AFFIRMATIONS = [
+        { keys: ["career", "work", "business", "job", "lead"], lines: ["I am building work", "that feels meaningful."] },
+        { keys: ["travel", "trip", "explore", "journey", "world"], lines: ["The world is open", "to my curiosity."] },
+        { keys: ["study", "learn", "degree", "school", "read"], lines: ["I grow with every", "lesson I embrace."] },
+        { keys: ["health", "fitness", "strong", "wellness", "rest"], lines: ["I care for myself", "with consistency."] },
+        { keys: ["wealth", "save", "money", "invest", "rich"], lines: ["I welcome abundance", "with wise intention."] }
+      ];
+      function pickAffirmations(goals) {
+        const lower = goals.toLowerCase();
+        const matches = AFFIRMATIONS.filter(a => a.keys.some(k => lower.includes(k)));
+        const pool = matches.length ? matches : [
+          { lines: ["I am becoming", "who I set out to be."] },
+          { lines: ["Small steps create", "beautiful momentum."] },
+          { lines: ["My future is shaped", "by what I do today."] }
+        ];
+        const first = pool[Math.floor(Math.random() * pool.length)];
+        let second = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1) while (second === first) second = pool[Math.floor(Math.random() * pool.length)];
+        return [first, second];
+      }
+      function drawAffirmation(card, x, y, rotation, theme, accent) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rotation);
+        ctx.shadowColor = "rgba(30,25,20,.18)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 9;
+        ctx.fillStyle = theme.paper; roundedRect(ctx, -150, -65, 300, 130, 5); ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = accent; ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.strokeRect(-138, -53, 276, 106);
+        ctx.globalAlpha = 1; ctx.fillStyle = theme.ink; ctx.textAlign = "center";
+        ctx.font = "600 33px Caveat, cursive";
+        ctx.fillText(card.lines[0], 0, -3); ctx.fillText(card.lines[1], 0, 35);
+        ctx.restore();
+      }
+      function drawDoodles(theme) {
+        ctx.save(); ctx.strokeStyle = theme.muted; ctx.globalAlpha = .55; ctx.lineWidth = 3;
+        // Little hand-drawn stars and loops to give the composition a personal touch.
+        [[150,160],[1770,170],[1650,930],[260,920],[940,120]].forEach(([x,y],i) => {
+          ctx.save(); ctx.translate(x,y); ctx.rotate(i * .4);
+          ctx.beginPath();
+          for (let j=0;j<8;j++) { const a = j*Math.PI/4; const r = j%2 ? 8 : 22; const px=Math.cos(a)*r, py=Math.sin(a)*r; j===0?ctx.moveTo(px,py):ctx.lineTo(px,py); }
+          ctx.closePath(); ctx.stroke(); ctx.restore();
+        });
+        ctx.restore();
+      }
+
+      // Three blueprint families. Their photo slots are normalized for 1–6 images.
+      function slotsFor(layout, count) {
+        const slots = [];
+        if (layout === 0) {
+          const positions = [
+            [710,170,500,345],[1260,170,420,300],[800,585,390,270],
+            [1240,550,440,300],[610,780,360,210],[1510,570,250,330]
+          ];
+          return positions.slice(0,count);
+        }
+        if (layout === 1) {
+          const positions = [
+            [590,190,700,500],[160,230,330,270],[1370,220,330,270],
+            [230,650,370,270],[1330,650,390,260],[820,760,330,190]
+          ];
+          return positions.slice(0,count);
+        }
+        const positions = [
+          [230,180,390,300],[720,130,430,300],[1260,190,410,300],
+          [420,570,410,300],[930,560,390,290],[1430,600,300,250]
+        ];
+        return positions.slice(0,count);
+      }
+      function renderBoard(bitmaps, goals) {
+        const theme = activeTheme(bitmaps);
+        drawPaperGrain(theme);
+        const layout = shuffleCount % 3;
+        const titleY = layout === 1 ? 115 : 125;
+        drawTitle(theme, layout === 1 ? W/2 : 110, titleY, layout === 1 ? "center" : "left", layout === 1 ? 112 : 104);
+        ctx.save(); ctx.fillStyle = theme.muted; ctx.font = "19px 'Courier Prime', monospace";
+        ctx.textAlign = layout === 1 ? "center" : "left";
+        ctx.fillText("A YEAR OF INTENTION  ·  GROWTH  ·  POSSIBILITY", layout === 1 ? W/2 : 118, 166);
+        ctx.restore();
+
+        const slots = slotsFor(layout, bitmaps.length);
+        slots.forEach((slot, i) => {
+          const [x,y,w,h] = slot;
+          const jitterX = rand(-22,22), jitterY = rand(-16,16);
+          const scale = rand(.96,1.035);
+          drawShadowFrame(bitmaps[i], x+jitterX, y+jitterY, w*scale, h*scale, rand(-.087,.087), theme, i+shuffleCount);
+        });
+
+        if (layout === 0) {
+          drawGoalNote(goals, theme, 105, 275, 500, 560);
+          drawAffirmation(pickAffirmations(goals)[0], 430, 910, -.045, theme, theme.pin);
+          drawAffirmation(pickAffirmations(goals)[1], 1510, 900, .035, theme, theme.pin);
+        } else if (layout === 1) {
+          drawGoalNote(goals, theme, 80, 690, 470, 300);
+          const affirmations = pickAffirmations(goals);
+          drawAffirmation(affirmations[0], 1480, 850, -.04, theme, theme.pin);
+          drawAffirmation(affirmations[1], 440, 145, .035, theme, theme.pin);
+        } else {
+          drawGoalNote(goals, theme, 1380, 280, 430, 500);
+          const affirmations = pickAffirmations(goals);
+          drawAffirmation(affirmations[0], 420, 930, -.035, theme, theme.pin);
+          drawAffirmation(affirmations[1], 1080, 930, .04, theme, theme.pin);
+        }
+        drawDoodles(theme);
+        ctx.fillStyle = theme.muted; ctx.font = "17px 'Courier Prime', monospace"; ctx.textAlign = "right";
+        ctx.fillText("DREAM IT  ·  PLAN IT  ·  LIVE IT", 1810, 1030);
+      }
+
+      async function loadBitmaps(files) {
+        const results = [];
+        for (const file of files) results.push(await createImageBitmap(file));
+        return results;
+      }
+      async function generateBoard() {
+        if (!selectedFiles.length) {
+          status.textContent = "Choose between 1 and 6 inspiration photos to create your board.";
+          photoInput.click();
+          return;
+        }
+        generateBtn.disabled = true; downloadBtn.disabled = true;
+        status.textContent = "Composing your high-resolution scrapbook…";
+        try {
+          // Decode fresh bitmaps on each generation; close previous ones to release memory.
+          activeBitmaps.forEach(bitmap => bitmap.close?.());
+          activeBitmaps = await loadBitmaps(selectedFiles);
+          await document.fonts.ready;
+          shuffleCount++;
+          renderBoard(activeBitmaps, goalsInput.value);
+          generated = true;
+          viewerShell.classList.add("show-canvas");
+          previewLabel.textContent = `Your board · shuffle ${shuffleCount}`;
+          downloadBtn.disabled = false;
+          status.textContent = "Your 1920 × 1080 vision board is ready. Shuffle again for a new arrangement.";
+        } catch (error) {
+          console.error(error);
+          status.textContent = "One of those images could not be opened. Try a JPG, PNG or WEBP photo.";
+        } finally {
+          generateBtn.disabled = false;
+        }
+      }
+
+      function drawFallbackDemo() {
+        const demoTheme = THEMES.oatmeal;
+        drawPaperGrain(demoTheme);
+        drawTitle(demoTheme, 105, 140, "left", 116);
+        ctx.fillStyle = demoTheme.muted; ctx.font = "22px 'Courier Prime', monospace";
+        ctx.fillText("DREAM IT  ·  PLAN IT  ·  LIVE IT", 120, 185);
+        // Built-in vector scrapbook demo, used when sample-board.png is not present.
+        const cards = [
+          {x:180,y:300,w:430,h:300,c:"#b9a18b",t:"MAKE SPACE TO GROW"},
+          {x:760,y:230,w:470,h:360,c:"#b9b7a7",t:"NEW PLACES"},
+          {x:1370,y:310,w:330,h:280,c:"#c9a7a2",t:"SLOW MORNINGS"},
+          {x:650,y:690,w:400,h:230,c:"#c4b19a",t:"A LIFE I LOVE"}
+        ];
+        cards.forEach((p,i) => {
+          ctx.save(); ctx.translate(p.x+p.w/2,p.y+p.h/2); ctx.rotate([-.04,.025,-.035,.045][i]);
+          ctx.shadowColor="rgba(0,0,0,.22)";ctx.shadowBlur=22;ctx.shadowOffsetY=12;
+          ctx.fillStyle="#fffdf8";ctx.fillRect(-p.w/2-12,-p.h/2-12,p.w+24,p.h+24);
+          ctx.shadowColor="transparent";ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+          ctx.fillStyle="rgba(255,255,255,.25)";
+          for(let k=0;k<8;k++)ctx.fillRect(-p.w/2+k*p.w/8,-p.h/2,p.w/16,p.h);
+          ctx.fillStyle="#fffaf1";ctx.textAlign="center";ctx.font="600 39px Caveat,cursive";ctx.fillText(p.t,0,8);
+          ctx.restore();
+          if(i%2===0)drawPushPin(p.x+p.w/2,p.y-8,demoTheme.pin);else drawTape(p.x+p.w/2-55,p.y-18,demoTheme.tape);
+        });
+        drawGoalNote("Create meaningful work\nExplore somewhere new\nProtect my peace\nBuild lasting abundance",demoTheme,115,650,440,300);
+        drawAffirmation({lines:["Small steps create","beautiful momentum."]},1330,830,-.04,demoTheme,demoTheme.pin);
+        drawDoodles(demoTheme);
+      }
+
+      function showSample() {
+        generated = false;
+        viewerShell.classList.remove("show-canvas");
+        previewLabel.textContent = "Creator sample · ready to personalize";
+        downloadBtn.disabled = true;
+        status.textContent = "Showing the creator sample board.";
+        // Reload so the image's onerror fallback runs again if the asset is absent.
+        sampleImage.src = "sample-board.png";
+      }
+
+      sampleImage.onerror = () => {
+        drawFallbackDemo();
+        viewerShell.classList.add("show-canvas");
+        previewLabel.textContent = "Built-in demo · add sample-board.png to replace";
+      };
+      sampleImage.onload = () => {
+        if (!generated) viewerShell.classList.remove("show-canvas");
+      };
+
+      function acceptFiles(files) {
+        const images = Array.from(files).filter(file => file.type.startsWith("image/"));
+        if (images.length < 1 || images.length > 6 || images.length !== files.length) {
+          status.textContent = "Please select between 1 and 6 image files.";
+          return;
+        }
+        selectedFiles = images;
+        fileSummary.textContent = images.map(file => file.name).join(" · ");
+        status.textContent = `${images.length} photo${images.length === 1 ? "" : "s"} ready. Add your goals, then generate.`;
+      }
+      photoInput.addEventListener("change", e => acceptFiles(e.target.files));
+      ["dragenter","dragover"].forEach(type => dropzone.addEventListener(type, e => {
+        e.preventDefault(); dropzone.classList.add("dragover");
+      }));
+      ["dragleave","drop"].forEach(type => dropzone.addEventListener(type, e => {
+        e.preventDefault(); dropzone.classList.remove("dragover");
+      }));
+      dropzone.addEventListener("drop", e => acceptFiles(e.dataTransfer.files));
+      generateBtn.addEventListener("click", generateBoard);
+      document.getElementById("resetBtn").addEventListener("click", showSample);
+      downloadBtn.addEventListener("click", () => {
+        if (!generated) return;
+        downloadBtn.disabled = true;
+        status.textContent = "Preparing your lossless PNG…";
+        canvas.toBlob(blob => {
+          if (!blob) {
+            status.textContent = "PNG export failed. Please try again.";
+            downloadBtn.disabled = false;
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url; link.download = "2027-aesthetic-vision-board.png";
+          document.body.appendChild(link); link.click(); link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          status.textContent = "Downloaded: 2027-aesthetic-vision-board.png";
+          downloadBtn.disabled = false;
+        }, "image/png");
+      });
+
+      // The sample image is the first-view experience; fallback is drawn on its error event.
+    })();
+  </script>
+</body>
+</html>
