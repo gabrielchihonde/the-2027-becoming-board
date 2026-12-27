@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VISION.OS // 2027 — Interactive Vision Board</title>
+
+  <!-- Google Fonts: Space Grotesk (Display), Inter (UI), JetBrains Mono (Technical) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================= */
+    :root, [data-theme="cyber-dark"] {
+      --bg-primary: #070B14;
+      --bg-secondary: #0D1424;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --bg-card-hover: rgba(20, 31, 56, 0.88);
+      --bg-glass: rgba(11, 17, 32, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-cyber: #06B6D4;
+      --accent-cyber-soft: rgba(6, 182, 212, 0.16);
+      --accent-cyber-glow: rgba(6, 182, 212, 0.42);
+      --accent-joy: #F59E0B;
+      --accent-joy-soft: rgba(245, 158, 11, 0.16);
+      --accent-joy-glow: rgba(245, 158, 11, 0.42);
+      --grid-color: rgba(6, 182, 212, 0.05);
+      --shadow-card: 0 18px 40px -15px rgba(0, 0, 0, 0.7);
+      --canvas-bg: #070B14;
+    }
+
+    [data-theme="editorial-light"] {
+      --bg-primary: #F8FAFC;
+      --bg-secondary: #EEF2F6;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-hover: rgba(255, 255, 255, 0.98);
+      --bg-glass: rgba(248, 250, 252, 0.86);
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-cyber: #2563EB;
+      --accent-cyber-soft: rgba(37, 99, 235, 0.12);
+      --accent-cyber-glow: rgba(37, 99, 235, 0.28);
+      --accent-joy: #EA580C;
+      --accent-joy-soft: rgba(234, 88, 12, 0.12);
+      --accent-joy-glow: rgba(234, 88, 12, 0.28);
+      --grid-color: rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 16px 36px -14px rgba(15, 23, 42, 0.12);
+      --canvas-bg: #EEF2F6;
+    }
+
+    [data-theme="sunset-horizon"] {
+      --bg-primary: #130F26;
+      --bg-secondary: #1C1538;
+      --bg-card: rgba(31, 22, 61, 0.75);
+      --bg-card-hover: rgba(42, 30, 82, 0.9);
+      --bg-glass: rgba(19, 15, 38, 0.82);
+      --border-subtle: rgba(251, 113, 133, 0.18);
+      --border-strong: rgba(251, 191, 36, 0.34);
+      --text-primary: #FFF7ED;
+      --text-secondary: #D8B4FE;
+      --text-muted: #9D8AC7;
+      --accent-cyber: #FB7185;
+      --accent-cyber-soft: rgba(251, 113, 133, 0.18);
+      --accent-cyber-glow: rgba(251, 113, 133, 0.42);
+      --accent-joy: #FBBF24;
+      --accent-joy-soft: rgba(251, 191, 36, 0.18);
+      --accent-joy-glow: rgba(251, 191, 36, 0.42);
+      --grid-color: rgba(251, 113, 133, 0.06);
+      --shadow-card: 0 18px 42px -15px rgba(8, 4, 20, 0.75);
+      --canvas-bg: #130F26;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Subtle tactical grid backdrop */
+    .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Ambient radial glow orbs */
+    .ambient-glow-1 {
+      position: fixed;
+      top: -120px;
+      left: -100px;
+      width: 460px;
+      height: 460px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--accent-cyber-glow) 0%, transparent 70%);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(48px);
+    }
+
+    .ambient-glow-2 {
+      position: fixed;
+      bottom: -140px;
+      right: -100px;
+      width: 500px;
+      height: 500px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--accent-joy-glow) 0%, transparent 70%);
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(56px);
+    }
+
+    /* Glass surfaces */
+    .glass-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Vision Cards with 3D tilt & drag states */
+    .vision-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease,
+                  opacity 0.25s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .vision-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .vision-card.cyber-card:hover {
+      box-shadow: 0 22px 44px -16px var(--accent-cyber-glow);
+      border-color: var(--accent-cyber);
+    }
+
+    .vision-card.joy-card:hover {
+      box-shadow: 0 22px 44px -16px var(--accent-joy-glow);
+      border-color: var(--accent-joy);
+    }
+
+    .vision-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.97);
+    }
+
+    .vision-card.drag-over {
+      border-style: dashed;
+      border-width: 2px;
+      border-color: var(--accent-cyber);
+      transform: scale(1.02);
+    }
+
+    .vision-card.dimmed-quarter {
+      opacity: 0.32;
+      filter: grayscale(40%);
+    }
+
+    .vision-card.highlighted-quarter {
+      border-color: var(--accent-cyber);
+      box-shadow: 0 0 0 2px var(--accent-cyber-soft), var(--shadow-card);
+    }
+
+    /* 3D Constellation Container */
+    #constellation-wrapper {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 210px);
+      min-height: 500px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--canvas-bg);
+      box-shadow: var(--shadow-card);
+    }
+
+    #constellation-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #constellation-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating 3D Node Labels */
+    .node-label-3d {
+      position: absolute;
+      transform: translate(-50%, -135%);
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .node-label-3d:hover {
+      transform: translate(-50%, -145%) scale(1.06);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    /* Animations */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern relative selection:bg-cyan-500/30">
+  <!-- Ambient Glows -->
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+
+  <!-- =========================================================================
+       TOP NAVIGATION & TELEMETRY HEADER
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 glass-panel border-b" style="border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-mono-tech font-bold text-sm shadow-lg"
+               style="background: linear-gradient(135deg, var(--accent-cyber), var(--accent-joy)); color: #070B14;">
+            27
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none">
+                VISION.OS <span class="font-mono-tech text-xs sm:text-sm font-medium opacity-70">// 2027</span>
+              </h1>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono-tech uppercase tracking-wider"
+                    style="background: var(--accent-cyber-soft); color: var(--accent-cyber);">
+                <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--accent-cyber);"></span>
+                LIVE TELEMETRY
+              </span>
+            </div>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
+              Cybersecurity Core &times; Travel &amp; Joy Command Center
+            </p>
+          </div>
+        </div>
+
+        <!-- Dual-Mode View Switcher -->
+        <div class="flex items-center p-1 rounded-xl border" style="background: var(--bg-secondary); border-color: var(--border-subtle);">
+          <button id="btn-mode-board" onclick="switchMode('board')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Pinboard</span>
+          </button>
+          <button id="btn-mode-3d" onclick="switchMode('3d')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+            <span>3D Constellation</span>
+          </button>
+        </div>
+
+        <!-- Action Controls & Theme Switcher -->
+        <div class="flex items-center gap-2">
+          <!-- Theme Toggle -->
+          <div class="flex items-center p-1 rounded-xl border" style="background: var(--bg-secondary); border-color: var(--border-subtle);" title="Switch Aesthetic Theme">
+            <button onclick="setTheme('cyber-dark')" data-theme-btn="cyber-dark"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-all" title="Cyber Dark">
+              🌙
+            </button>
+            <button onclick="setTheme('editorial-light')" data-theme-btn="editorial-light"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-all" title="Editorial Light">
+              ☀️
+            </button>
+            <button onclick="setTheme('sunset-horizon')" data-theme-btn="sunset-horizon"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-all" title="Sunset Horizon">
+              🌅
+            </button>
+          </div>
+
+          <button onclick="openExportModal()"
+                  class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all flex items-center gap-1.5 hover:opacity-90"
+                  style="background: var(--bg-secondary); border-color: var(--border-strong); color: var(--text-primary);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden md:inline">Export PNG</span>
+          </button>
+
+          <button onclick="openAddModal()"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-lg hover:brightness-110"
+                  style="background: linear-gradient(135deg, var(--accent-cyber), var(--accent-joy)); color: #070B14;">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Vision</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN WORKSPACE
+       ========================================================================= -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+
+    <!-- LIVE 2027 READINESS TELEMETRY HUD -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-tech text-xs uppercase tracking-widest font-semibold" style="color: var(--accent-cyber);">
+                2027 Readiness Telemetry
+              </span>
+              <span id="telemetry-count" class="font-mono-tech text-xs px-2 py-0.5 rounded-md"
+                    style="background: var(--bg-secondary); color: var(--text-secondary);">
+                0 / 18 Milestones
+              </span>
+            </div>
+            <span id="telemetry-percent" class="font-display font-bold text-xl sm:text-2xl" style="color: var(--text-primary);">
+              0%
+            </span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-secondary);">
+            <div id="telemetry-bar" class="h-full rounded-full transition-all duration-500 ease-out"
+                 style="width: 0%; background: linear-gradient(90deg, var(--accent-cyber), var(--accent-joy));"></div>
+          </div>
+        </div>
+
+        <!-- Filter & Quarter Scrubber -->
+        <div class="flex flex-wrap items-center gap-2 lg:pl-6 lg:border-l" style="border-color: var(--border-subtle);">
+          <!-- Category Filters -->
+          <div class="flex items-center gap-1 p-1 rounded-xl border" style="background: var(--bg-secondary); border-color: var(--border-subtle);">
+            <button onclick="setCategoryFilter('all')" data-cat-btn="all"
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all">All</button>
+            <button onclick="setCategoryFilter('cyber')" data-cat-btn="cyber"
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all">Cyber Core</button>
+            <button onclick="setCategoryFilter('joy')" data-cat-btn="joy"
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all">Travel &amp; Joy</button>
+          </div>
+
+          <!-- Quarter Scrubber -->
+          <div class="flex items-center gap-1 p-1 rounded-xl border font-mono-tech" style="background: var(--bg-secondary); border-color: var(--border-subtle);">
+            <button onclick="setQuarterFilter('all')" data-q-btn="all"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all">ALL</button>
+            <button onclick="setQuarterFilter('Q1 2027')" data-q-btn="Q1 2027"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all">Q1</button>
+            <button onclick="setQuarterFilter('Q2 2027')" data-q-btn="Q2 2027"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all">Q2</button>
+            <button onclick="setQuarterFilter('Q3 2027')" data-q-btn="Q3 2027"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all">Q3</button>
+            <button onclick="setQuarterFilter('Q4 2027')" data-q-btn="Q4 2027"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all">Q4</button>
+          </div>
+
+          <!-- Reset Demo Button -->
+          <button onclick="resetDemoData()" title="Reset to default 2027 board"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-mono-tech border transition-all hover:opacity-80"
+                  style="border-color: var(--border-subtle); color: var(--text-muted);">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE A: INTERACTIVE DRAGGABLE PINBOARD
+         ======================================================================= -->
+    <section id="view-board" class="transition-opacity duration-300">
+      <div id="vision-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Vision Cards dynamically injected here -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE B: 3D SPATIAL CONSTELLATION (THREE.JS)
+         ======================================================================= -->
+    <section id="view-3d" class="hidden">
+      <div id="constellation-wrapper">
+        <canvas id="constellation-canvas"></canvas>
+
+        <!-- Floating HTML Labels Container -->
+        <div id="constellation-labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- 3D HUD Overlay Controls -->
+        <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="glass-panel px-3.5 py-2 rounded-xl pointer-events-auto flex items-center gap-3 text-xs">
+            <span class="font-mono-tech font-semibold uppercase tracking-wider" style="color: var(--accent-cyber);">
+              3D Spatial Constellation
+            </span>
+            <span class="hidden sm:inline" style="color: var(--text-secondary);">
+              Drag to orbit &middot; Scroll to zoom &middot; Click any node to inspect
+            </span>
+          </div>
+          <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btn-3d-rotate" onclick="toggle3DRotation()"
+                    class="glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech font-medium hover:opacity-90 transition-all">
+              ⏸ Pause Orbit
+            </button>
+            <button onclick="reset3DCamera()"
+                    class="glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech font-medium hover:opacity-90 transition-all">
+              ⌖ Recenter
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Legend -->
+        <div class="absolute bottom-4 left-4 glass-panel px-3.5 py-2 rounded-xl flex items-center gap-4 text-xs pointer-events-none">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent-cyber); box-shadow: 0 0 8px var(--accent-cyber);"></span>
+            Cybersecurity Core
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent-joy); box-shadow: 0 0 8px var(--accent-joy);"></span>
+            Travel &amp; Joy
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       DISMISSIBLE MICRO-TOUR PILL
+       ========================================================================= -->
+  <div id="micro-tour" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-2xl">
+    <div class="glass-panel rounded-full px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap" style="color: var(--text-secondary);">
+        <span class="px-2 py-0.5 rounded-full font-mono-tech text-[10px] font-bold"
+              style="background: var(--accent-cyber-soft); color: var(--accent-cyber);">TIP</span>
+        <span>Drag cards to rearrange &middot; Click any card for milestones &middot; Press <kbd class="font-mono-tech px-1 rounded border" style="border-color: var(--border-strong);">2</kbd> for 3D Constellation &middot; <kbd class="font-mono-tech px-1 rounded border" style="border-color: var(--border-strong);">E</kbd> to Export PNG</span>
+      </div>
+      <button onclick="document.getElementById('micro-tour').remove()"
+              class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors"
+              aria-label="Dismiss tip">
+        &times;
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 1: VISION DOSSIER (INSPECT, MILESTONES, IMAGE SWAP, NOTES)
+       ========================================================================= -->
+  <div id="dossier-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="modal-animate glass-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border shadow-2xl"
+         style="background: var(--bg-secondary); border-color: var(--border-strong);">
+      <!-- Hero Image Banner -->
+      <div class="relative h-56 sm:h-64 w-full overflow-hidden rounded-t-3xl">
+        <img id="dossier-img" src="" alt="Vision Scene" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+
+        <button onclick="closeModal('dossier-modal')"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-md hover:bg-black/75 transition-all text-lg">
+          &times;
+        </button>
+
+        <div class="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 mb-1.5">
+              <span id="dossier-cat-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech font-semibold uppercase"></span>
+              <span id="dossier-quarter" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech bg-white/15 text-white backdrop-blur-md"></span>
+            </div>
+            <h2 id="dossier-title" class="font-display font-bold text-2xl sm:text-3xl text-white leading-tight"></h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dossier Body -->
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Vivid Scene -->
+        <div>
+          <h3 class="font-mono-tech text-[11px] uppercase tracking-widest mb-1.5" style="color: var(--text-muted);">
+            2027 Vivid Scene
+          </h3>
+          <p id="dossier-scene" class="text-sm sm:text-base leading-relaxed italic" style="color: var(--text-primary);"></p>
+        </div>
+
+        <!-- Milestones Checklist -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-mono-tech text-[11px] uppercase tracking-widest" style="color: var(--text-muted);">
+              Actionable Milestones
+            </h3>
+            <span id="dossier-progress-text" class="font-mono-tech text-xs font-semibold" style="color: var(--accent-cyber);">0%</span>
+          </div>
+          <div id="dossier-milestones" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Personal Reflection Note -->
+        <div>
+          <label for="dossier-note" class="block font-mono-tech text-[11px] uppercase tracking-widest mb-1.5" style="color: var(--text-muted);">
+            Personal Reflection / Next Step Note
+          </label>
+          <textarea id="dossier-note" rows="2" placeholder="Write a quick note, target date, or first step for January 2027..."
+                    class="w-full rounded-xl p-3 text-sm border outline-none transition-all focus:ring-2"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <!-- Swap Image Tool (Upload or URL) -->
+        <div class="p-4 rounded-2xl border space-y-3" style="background: var(--bg-primary); border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-tech text-[11px] uppercase tracking-widest" style="color: var(--text-muted);">
+              Swap Artwork (Upload ChatGPT Image or Paste URL)
+            </span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="dossier-img-url" type="url" placeholder="https://..."
+                   class="flex-1 rounded-xl px-3 py-2 text-xs border outline-none"
+                   style="background: var(--bg-secondary); border-color: var(--border-subtle); color: var(--text-primary);" />
+            <button onclick="applyImageUrl()"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all hover:opacity-85"
+                    style="border-color: var(--border-strong); color: var(--text-primary);">
+              Apply URL
+            </button>
+            <label class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer text-center transition-all hover:brightness-110"
+                   style="background: var(--accent-cyber-soft); color: var(--accent-cyber);">
+              Upload File
+              <input id="dossier-img-file" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-subtle);">
+          <button id="dossier-delete-btn" onclick="deleteCurrentVision()"
+                  class="px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition-colors">
+            Delete Vision
+          </button>
+          <button onclick="saveDossierAndClose()"
+                  class="px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg transition-all hover:brightness-110"
+                  style="background: linear-gradient(135deg, var(--accent-cyber), var(--accent-joy)); color: #070B14;">
+            Save &amp; Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: ADD NEW VISION
+       ========================================================================= -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="modal-animate glass-panel w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border p-6 shadow-2xl"
+         style="background: var(--bg-secondary); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="font-display font-bold text-xl">Add 2027 Vision Card</h2>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Appears instantly on both Pinboard &amp; 3D Constellation.</p>
+        </div>
+        <button onclick="closeModal('add-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 text-lg">&times;</button>
+      </div>
+
+      <form id="add-vision-form" onsubmit="submitNewVision(event)" class="space-y-4">
+        <div>
+          <label class="block font-mono-tech text-[11px] uppercase mb-1" style="color: var(--text-muted);">Vision Title *</label>
+          <input id="new-title" required maxlength="48" placeholder="e.g., First DEF CON Talk or Tokyo Solo Trip"
+                 class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                 style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono-tech text-[11px] uppercase mb-1" style="color: var(--text-muted);">Category</label>
+            <select id="new-category" class="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);">
+              <option value="cyber">Cybersecurity Core</option>
+              <option value="joy">Travel &amp; Joy</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono-tech text-[11px] uppercase mb-1" style="color: var(--text-muted);">Target Quarter</label>
+            <select id="new-quarter" class="w-full rounded-xl px-3 py-2.5 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);">
+              <option value="Q1 2027">Q1 2027</option>
+              <option value="Q2 2027">Q2 2027</option>
+              <option value="Q3 2027">Q3 2027</option>
+              <option value="Q4 2027">Q4 2027</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[11px] uppercase mb-1" style="color: var(--text-muted);">Vivid 2027 Scene *</label>
+          <textarea id="new-scene" required rows="3" placeholder="Picture the exact moment you want to be in by the end of 2027..."
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[11px] uppercase mb-1" style="color: var(--text-muted);">3 Milestones (one per line)</label>
+          <textarea id="new-milestones" rows="3" placeholder="Define first step&#10;Build momentum&#10;Celebrate the win"
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[11px] uppercase mb-1" style="color: var(--text-muted);">Custom Image (Optional — auto-generates art if blank)</label>
+          <input id="new-image-file" type="file" accept="image/*"
+                 class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold"
+                 style="color: var(--text-secondary);" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('add-modal')"
+                  class="px-4 py-2 rounded-xl text-sm border" style="border-color: var(--border-subtle);">Cancel</button>
+          <button type="submit"
+                  class="px-5 py-2 rounded-xl text-sm font-semibold shadow-lg"
+                  style="background: linear-gradient(135deg, var(--accent-cyber), var(--accent-joy)); color: #070B14;">
+            Add to 2027 Board
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: EXPORT STUDIO (HIGH-RES PNG GENERATOR)
+       ========================================================================= -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="modal-animate glass-panel w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border p-6 shadow-2xl"
+         style="background: var(--bg-secondary); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-display font-bold text-xl">Export Studio // High-Res PNG</h2>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
+            Render your current theme, goals, and live progress directly to a downloadable PNG.
+          </p>
+        </div>
+        <button onclick="closeModal('export-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 text-lg">&times;</button>
+      </div>
+
+      <!-- Format Selector -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <button onclick="renderExportPreview('cover')" data-export-fmt="cover"
+                class="export-fmt-btn p-3.5 rounded-2xl border text-left transition-all">
+          <div class="font-display font-bold text-sm">3:2 Showcase Cover</div>
+          <div class="font-mono-tech text-[11px] mt-0.5 opacity-75">1200 &times; 800 px &middot; Handshake Ready</div>
+        </button>
+        <button onclick="renderExportPreview('social')" data-export-fmt="social"
+                class="export-fmt-btn p-3.5 rounded-2xl border text-left transition-all">
+          <div class="font-display font-bold text-sm">4:5 Social Post</div>
+          <div class="font-mono-tech text-[11px] mt-0.5 opacity-75">1080 &times; 1350 px &middot; LinkedIn / IG</div>
+        </button>
+        <button onclick="renderExportPreview('wallpaper')" data-export-fmt="wallpaper"
+                class="export-fmt-btn p-3.5 rounded-2xl border text-left transition-all">
+          <div class="font-display font-bold text-sm">Phone Wallpaper</div>
+          <div class="font-mono-tech text-[11px] mt-0.5 opacity-75">1080 &times; 2340 px &middot; Clock Safe Zone</div>
+        </button>
+      </div>
+
+      <!-- Live Canvas Preview -->
+      <div class="rounded-2xl border p-4 flex items-center justify-center mb-5 overflow-hidden"
+           style="background: var(--bg-primary); border-color: var(--border-subtle); min-height: 300px;">
+        <canvas id="export-preview-canvas" class="max-w-full max-h-[420px] rounded-xl shadow-2xl object-contain"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span id="export-status" class="font-mono-tech text-xs" style="color: var(--text-secondary);">Ready to download</span>
+        <div class="flex gap-2">
+          <button onclick="closeModal('export-modal')" class="px-4 py-2.5 rounded-xl text-sm border" style="border-color: var(--border-subtle);">Close</button>
+          <button onclick="downloadExportPNG()"
+                  class="px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg flex items-center gap-2 hover:brightness-110"
+                  style="background: linear-gradient(135deg, var(--accent-cyber), var(--accent-joy)); color: #070B14;">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. DEFAULT DATA & PROCEDURAL FALLBACK ARTWORK
+       ========================================================================= */
+    const STORAGE_KEY = 'vision_os_2027_state_v1';
+
+    function createFallbackSVG(title, category) {
+      const isCyber = category === 'cyber';
+      const c1 = isCyber ? '#06B6D4' : '#F59E0B';
+      const c2 = isCyber ? '#0F172A' : '#7C2D12';
+      const safeTitle = (title || '2027 Vision').replace(/[<>&'"]/g, '');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c2}"/>
+              <stop offset="100%" stop-color="${c1}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#g)"/>
+          <circle cx="650" cy="110" r="160" fill="${c1}" fill-opacity="0.22"/>
+          <circle cx="150" cy="400" r="200" fill="#ffffff" fill-opacity="0.06"/>
+          <text x="48" y="430" fill="#ffffff" fill-opacity="0.9" font-family="sans-serif" font-size="34" font-weight="700">${safeTitle}</text>
+          <text x="48" y="465" fill="#ffffff" fill-opacity="0.6" font-family="monospace" font-size="16">VISION.OS // 2027</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_VISIONS = [
+      {
+        id: 'v-cert',
+        title: 'Certifications & Mastery',
+        category: 'cyber',
+        quarter: 'Q2 2027',
+        scene: 'Opening my inbox to the official pass badge for my target cybersecurity certification, with my home lab humming on the desk beside me.',
+        image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=80',
+        note: 'Start daily 60-minute lab blocks in January.',
+        milestones: [
+          { text: 'Complete hands-on lab & detection tracks', done: true },
+          { text: 'Pass mock exams with 85%+ consistency', done: false },
+          { text: 'Sit & earn official security certification', done: false }
+        ]
+      },
+      {
+        id: 'v-career',
+        title: 'Career Breakthrough',
+        category: 'cyber',
+        quarter: 'Q3 2027',
+        scene: 'Logging into Day 1 of my first security engineering role or high-impact internship, shipping my first automated threat-detection pipeline.',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+        note: 'Document every home-lab detection rule on GitHub.',
+        milestones: [
+          { text: 'Publish portfolio & live security demos', done: true },
+          { text: 'Complete technical SOC/Engineering interviews', done: false },
+          { text: 'Sign offer & deploy first production detection rule', done: false }
+        ]
+      },
+      {
+        id: 'v-aisec',
+        title: 'AI x Security Builder',
+        category: 'cyber',
+        quarter: 'Q2 2027',
+        scene: 'Shipping my open-source AI security project on GitHub and watching real community adoption, stars, and contributors roll in.',
+        image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=900&q=80',
+        note: 'Focus on clean README, architecture diagram, and 90-second demo.',
+        milestones: [
+          { text: 'Finalize v1.0 AI detection model & UI', done: false },
+          { text: 'Write crisp documentation & demo video', done: false },
+          { text: 'Launch publicly on GitHub & reach 100+ stars', done: false }
+        ]
+      },
+      {
+        id: 'v-road',
+        title: 'Cybersecurity on the Road',
+        category: 'joy',
+        quarter: 'Q3 2027',
+        scene: 'Checking into a conference hotel or hackathon venue in a new city, lanyard around my neck, pitching a security build and meeting peers from around the world.',
+        image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80',
+        note: 'Apply for student travel grants & CFP early.',
+        milestones: [
+          { text: 'Submit talk or hackathon team application', done: false },
+          { text: 'Build live demo for stage & hallway pitches', done: false },
+          { text: 'Connect with 15+ global security builders', done: false }
+        ]
+      },
+      {
+        id: 'v-explore',
+        title: 'Unplugged Exploration',
+        category: 'joy',
+        quarter: 'Q4 2027',
+        scene: 'Standing at a scenic viewpoint or wandering a vibrant street market in a place I\'ve never been before, backpack on, completely present with zero screens in sight.',
+        image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80',
+        note: 'Phone on airplane mode—just camera, notebook, and curiosity.',
+        milestones: [
+          { text: 'Save dedicated travel fund from 2027 wins', done: false },
+          { text: 'Book a solo or friends trip to a brand-new destination', done: false },
+          { text: 'Spend 48 hours fully unplugged—just camera & presence', done: false }
+        ]
+      },
+      {
+        id: 'v-joy',
+        title: 'Shared Joy & Milestones',
+        category: 'joy',
+        quarter: 'Q4 2027',
+        scene: 'Laughing over dinner with close friends or family after wrapping up a tough semester—celebrating small wins, feeling proud of the journey, and enjoying the moment.',
+        image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80',
+        note: 'Never skip celebrating the milestones along the way.',
+        milestones: [
+          { text: 'Wrap up semester exams with pride', done: false },
+          { text: 'Host a celebratory dinner with close friends & family', done: false },
+          { text: 'Write a 2027 Year-in-Review gratitude reflection', done: false }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. APPLICATION STATE
+       ========================================================================= */
+    let state = {
+      theme: 'cyber-dark',
+      mode: 'board', // 'board' | '3d'
+      categoryFilter: 'all', // 'all' | 'cyber' | 'joy'
+      quarterFilter: 'all',
+      visions: JSON.parse(JSON.stringify(DEFAULT_VISIONS)),
+      activeDossierId: null,
+      exportFormat: 'cover'
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.visions) && parsed.visions.length > 0) {
+            state.visions = parsed.visions;
+          }
+          if (parsed.theme) state.theme = parsed.theme;
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: state.theme,
+          visions: state.visions
+        }));
+      } catch (e) {
+        console.warn('Could not save state (storage may be full):', e);
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'glass-panel px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl modal-animate pointer-events-auto';
+      el.style.borderColor = 'var(--accent-cyber)';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    /* =========================================================================
+       3. THEME, MODE & FILTER CONTROLS
+       ========================================================================= */
+    function setTheme(themeName) {
+      state.theme = themeName;
+      document.documentElement.setAttribute('data-theme', themeName);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-theme-btn') === themeName;
+        btn.style.background = active ? 'var(--accent-cyber-soft)' : 'transparent';
+        btn.style.boxShadow = active ? '0 0 0 1px var(--accent-cyber)' : 'none';
+      });
+      saveState();
+      if (threeScene) update3DThemeColors();
+      if (!document.getElementById('export-modal').classList.contains('hidden')) {
+        renderExportPreview(state.exportFormat);
+      }
+    }
+
+    function switchMode(mode) {
+      state.mode = mode;
+      const boardEl = document.getElementById('view-board');
+      const view3dEl = document.getElementById('view-3d');
+      const btnBoard = document.getElementById('btn-mode-board');
+      const btn3d = document.getElementById('btn-mode-3d');
+
+      if (mode === 'board') {
+        boardEl.classList.remove('hidden');
+        view3dEl.classList.add('hidden');
+        btnBoard.style.background = 'var(--accent-cyber-soft)';
+        btnBoard.style.color = 'var(--accent-cyber)';
+        btn3d.style.background = 'transparent';
+        btn3d.style.color = 'var(--text-secondary)';
+      } else {
+        boardEl.classList.add('hidden');
+        view3dEl.classList.remove('hidden');
+        btn3d.style.background = 'var(--accent-cyber-soft)';
+        btn3d.style.color = 'var(--accent-cyber)';
+        btnBoard.style.background = 'transparent';
+        btnBoard.style.color = 'var(--text-secondary)';
+        if (!threeInitialized) {
+          init3DConstellation();
+        } else {
+          resize3D();
+          rebuild3DNodes();
+        }
+      }
+    }
+
+    function setCategoryFilter(cat) {
+      state.categoryFilter = cat;
+      updateFilterButtons();
+      renderBoard();
+    }
+
+    function setQuarterFilter(q) {
+      state.quarterFilter = q;
+      updateFilterButtons();
+      renderBoard();
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('[data-cat-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-cat-btn') === state.categoryFilter;
+        btn.style.background = active ? 'var(--accent-cyber-soft)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-cyber)' : 'var(--text-secondary)';
+      });
+      document.querySelectorAll('[data-q-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-q-btn') === state.quarterFilter;
+        btn.style.background = active ? 'var(--accent-joy-soft)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-joy)' : 'var(--text-secondary)';
+      });
+    }
+
+    function resetDemoData() {
+      state.visions = JSON.parse(JSON.stringify(DEFAULT_VISIONS));
+      state.categoryFilter = 'all';
+      state.quarterFilter = 'all';
+      saveState();
+      updateFilterButtons();
+      renderBoard();
+      updateTelemetry();
+      if (threeInitialized) rebuild3DNodes();
+      showToast('Board reset to default 2027 showcase');
+    }
+
+    /* =========================================================================
+       4. TELEMETRY HUD
+       ========================================================================= */
+    function updateTelemetry() {
+      let total = 0;
+      let done = 0;
+      state.visions.forEach(v => {
+        v.milestones.forEach(m => {
+          total++;
+          if (m.done) done++;
+        });
+      });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('telemetry-count').textContent = `${done} / ${total} Milestones`;
+      document.getElementById('telemetry-percent').textContent = `${pct}%`;
+      document.getElementById('telemetry-bar').style.width = `${pct}%`;
+    }
+
+    /* =========================================================================
+       5. INTERACTIVE PINBOARD RENDERING & DRAG-AND-DROP
+       ========================================================================= */
+    let draggedId = null;
+
+    function renderBoard() {
+      const grid = document.getElementById('vision-grid');
+      grid.innerHTML = '';
+
+      const filtered = state.visions.filter(v => {
+        if (state.categoryFilter !== 'all' && v.category !== state.categoryFilter) return false;
+        return true;
+      });
+
+      filtered.forEach(v => {
+        const isCyber = v.category === 'cyber';
+        const doneCount = v.milestones.filter(m => m.done).length;
+        const totalCount = v.milestones.length || 1;
+        const pct = Math.round((doneCount / totalCount) * 100);
+
+        const quarterActive = state.quarterFilter !== 'all';
+        const quarterMatch = !quarterActive || v.quarter === state.quarterFilter;
+
+        const card = document.createElement('article');
+        card.className = `vision-card ${isCyber ? 'cyber-card' : 'joy-card'} rounded-3xl overflow-hidden flex flex-col cursor-pointer select-none ${
+          quarterActive ? (quarterMatch ? 'highlighted-quarter' : 'dimmed-quarter') : ''
+        }`;
+        card.setAttribute('draggable', 'true');
+        card.dataset.id = v.id;
+
+        const accentColor = isCyber ? 'var(--accent-cyber)' : 'var(--accent-joy)';
+        const accentSoft = isCyber ? 'var(--accent-cyber-soft)' : 'var(--accent-joy-soft)';
+        const catLabel = isCyber ? 'Cybersecurity Core' : 'Travel & Joy';
+        const fallbackImg = createFallbackSVG(v.title, v.category);
+
+        card.innerHTML = `
+          <div class="relative h-48 overflow-hidden group">
+            <img src="${v.image || fallbackImg}" alt="${v.title}" crossorigin="anonymous"
+                 onerror="this.onerror=null; this.src='${fallbackImg}';"
+                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+
+            <!-- Drag Handle & Quarter -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold uppercase tracking-wider backdrop-blur-md"
+                    style="background: ${accentSoft}; color: ${accentColor}; border: 1px solid ${accentColor};">
+                ${catLabel}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold bg-black/55 text-white backdrop-blur-md">
+                ${v.quarter}
+              </span>
+            </div>
+
+            <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+              <h3 class="font-display font-bold text-xl text-white leading-snug drop-shadow">
+                ${v.title}
+              </h3>
+            </div>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <p class="text-sm leading-relaxed line-clamp-3" style="color: var(--text-secondary);">
+              &ldquo;${v.scene}&rdquo;
+            </p>
+
+            <!-- Card Progress & Footer -->
+            <div class="space-y-2.5 pt-3 border-t" style="border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-mono-tech" style="color: var(--text-muted);">
+                  ${doneCount}/${totalCount} milestones
+                </span>
+                <span class="font-mono-tech font-semibold" style="color: ${accentColor};">${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-secondary);">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${accentColor};"></div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] font-mono-tech" style="color: var(--text-muted);">
+                  ⠿ Drag to reorder
+                </span>
+                <span class="text-xs font-semibold flex items-center gap-1" style="color: ${accentColor};">
+                  Inspect Dossier &rarr;
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Click to open Dossier
+        card.addEventListener('click', () => openDossier(v.id));
+
+        // Subtle 3D Hover Tilt
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+
+        // HTML5 Drag & Drop Reordering
+        card.addEventListener('dragstart', (e) => {
+          draggedId = v.id;
+          card.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('dragging');
+          document.querySelectorAll('.vision-card').forEach(c => c.classList.remove('drag-over'));
+        });
+        card.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (draggedId && draggedId !== v.id) {
+            card.classList.add('drag-over');
+          }
+        });
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('drag-over');
+        });
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          if (!draggedId || draggedId === v.id) return;
+          const fromIdx = state.visions.findIndex(item => item.id === draggedId);
+          const toIdx = state.visions.findIndex(item => item.id === v.id);
+          if (fromIdx > -1 && toIdx > -1) {
+            const [moved] = state.visions.splice(fromIdx, 1);
+            state.visions.splice(toIdx, 0, moved);
+            saveState();
+            renderBoard();
+            if (threeInitialized) rebuild3DNodes();
+            showToast('Vision board order updated');
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       6. VISION DOSSIER MODAL
+       ========================================================================= */
+    function openDossier(id) {
+      const v = state.visions.find(item => item.id === id);
+      if (!v) return;
+      state.activeDossierId = id;
+
+      const isCyber = v.category === 'cyber';
+      const accentColor = isCyber ? 'var(--accent-cyber)' : 'var(--accent-joy)';
+      const accentSoft = isCyber ? 'var(--accent-cyber-soft)' : 'var(--accent-joy-soft)';
+      const fallbackImg = createFallbackSVG(v.title, v.category);
+
+      const imgEl = document.getElementById('dossier-img');
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallbackImg; };
+      imgEl.src = v.image || fallbackImg;
+
+      const badge = document.getElementById('dossier-cat-badge');
+      badge.textContent = isCyber ? 'Cybersecurity Core' : 'Travel & Joy';
+      badge.style.background = accentSoft;
+      badge.style.color = accentColor;
+      badge.style.border = `1px solid ${accentColor}`;
+
+      document.getElementById('dossier-quarter').textContent = v.quarter;
+      document.getElementById('dossier-title').textContent = v.title;
+      document.getElementById('dossier-scene').textContent = `"${v.scene}"`;
+      document.getElementById('dossier-note').value = v.note || '';
+      document.getElementById('dossier-img-url').value = '';
+
+      renderDossierMilestones(v);
+      openModal('dossier-modal');
+    }
+
+    function renderDossierMilestones(v) {
+      const list = document.getElementById('dossier-milestones');
+      list.innerHTML = '';
+      const doneCount = v.milestones.filter(m => m.done).length;
+      const pct = Math.round((doneCount / (v.milestones.length || 1)) * 100);
+      document.getElementById('dossier-progress-text').textContent = `${pct}% Complete`;
+
+      v.milestones.forEach((m, idx) => {
+        const row = document.createElement('label');
+        row.className = 'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all hover:opacity-90';
+        row.style.background = 'var(--bg-primary)';
+        row.style.borderColor = m.done ? 'var(--accent-cyber)' : 'var(--border-subtle)';
+
+        row.innerHTML = `
+          <input type="checkbox" ${m.done ? 'checked' : ''} class="w-4 h-4 accent-cyan-500 rounded cursor-pointer" />
+          <span class="text-sm flex-1 ${m.done ? 'line-through opacity-60' : ''}">${m.text}</span>
+        `;
+
+        row.querySelector('input').addEventListener('change', (e) => {
+          v.milestones[idx].done = e.target.checked;
+          saveState();
+          renderDossierMilestones(v);
+          updateTelemetry();
+          renderBoard();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    function applyImageUrl() {
+      const url = document.getElementById('dossier-img-url').value.trim();
+      const v = state.visions.find(item => item.id === state.activeDossierId);
+      if (!url || !v) return;
+      v.image = url;
+      document.getElementById('dossier-img').src = url;
+      saveState();
+      renderBoard();
+      showToast('Artwork updated from URL');
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      const v = state.visions.find(item => item.id === state.activeDossierId);
+      if (!file || !v) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        v.image = e.target.result;
+        document.getElementById('dossier-img').src = v.image;
+        saveState();
+        renderBoard();
+        showToast('Custom artwork uploaded');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDossierAndClose() {
+      const v = state.visions.find(item => item.id === state.activeDossierId);
+      if (v) {
+        v.note = document.getElementById('dossier-note').value.trim();
+        saveState();
+      }
+      closeModal('dossier-modal');
+    }
+
+    function deleteCurrentVision() {
+      if (state.visions.length <= 1) {
+        showToast('Keep at least one vision on your board');
+        return;
+      }
+      state.visions = state.visions.filter(item => item.id !== state.activeDossierId);
+      saveState();
+      closeModal('dossier-modal');
+      renderBoard();
+      updateTelemetry();
+      if (threeInitialized) rebuild3DNodes();
+      showToast('Vision card removed');
+    }
+
+    /* =========================================================================
+       7. ADD NEW VISION MODAL
+       ========================================================================= */
+    function openAddModal() {
+      document.getElementById('add-vision-form').reset();
+      openModal('add-modal');
+    }
+
+    function submitNewVision(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-title').value.trim();
+      const category = document.getElementById('new-category').value;
+      const quarter = document.getElementById('new-quarter').value;
+      const scene = document.getElementById('new-scene').value.trim();
+      const rawMilestones = document.getElementById('new-milestones').value
+        .split('\n').map(s => s.trim()).filter(Boolean);
+
+      const milestones = (rawMilestones.length ? rawMilestones : [
+        'Define concrete first step',
+        'Build weekly momentum',
+        'Achieve & celebrate milestone'
+      ]).slice(0, 5).map(text => ({ text, done: false }));
+
+      const fileInput = document.getElementById('new-image-file');
+      const finalize = (imgSrc) => {
+        const newVision = {
+          id: 'v-' + Date.now(),
+          title,
+          category,
+          quarter,
+          scene,
+          image: imgSrc || createFallbackSVG(title, category),
+          note: '',
+          milestones
+        };
+        state.visions.push(newVision);
+        saveState();
+        closeModal('add-modal');
+        renderBoard();
+        updateTelemetry();
+        if (threeInitialized) rebuild3DNodes();
+        showToast(`Added "${title}" to your 2027 Vision Board`);
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => finalize(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finalize(null);
+      }
+    }
+
+    /* =========================================================================
+       8. THREE.JS 3D SPATIAL CONSTELLATION
+       ========================================================================= */
+    let threeInitialized = false;
+    let threeScene, threeCamera, threeRenderer;
+    let coreGroup, nodesGroup, starField;
+    let nodeMeshes = [];
+    let is3DRotating = true;
+    let isPointerDown = false;
+    let prevPointer = { x: 0, y: 0 };
+    let spherical = { theta: 0.4, phi: 1.25, radius: 13.5 };
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function init3DConstellation() {
+      const wrapper = document.getElementById('constellation-wrapper');
+      const canvas = document.getElementById('constellation-canvas');
+
+      threeScene = new THREE.Scene();
+      threeCamera = new THREE.PerspectiveCamera(50, wrapper.clientWidth / wrapper.clientHeight, 0.1, 1000);
+      threeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+
+      // Lights
+      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+      threeScene.add(ambient);
+      const point1 = new THREE.PointLight(0x06B6D4, 2.2, 40);
+      point1.position.set(8, 8, 8);
+      threeScene.add(point1);
+      const point2 = new THREE.PointLight(0xF59E0B, 2.0, 40);
+      point2.position.set(-8, -6, -6);
+      threeScene.add(point2);
+
+      // Starfield
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 700;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount * 3; i++) {
+        starPos[i] = (Math.random() - 0.5) * 70;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0x94A3B8, size: 0.12, transparent: true, opacity: 0.75 });
+      starField = new THREE.Points(starGeo, starMat);
+      threeScene.add(starField);
+
+      // Central "2027" Wireframe Core
+      coreGroup = new THREE.Group();
+      const icoGeo = new THREE.IcosahedronGeometry(1.5, 1);
+      const icoMat = new THREE.MeshStandardMaterial({
+        color: 0x06B6D4,
+        wireframe: true,
+        emissive: 0x06B6D4,
+        emissiveIntensity: 0.45
+      });
+      coreGroup.add(new THREE.Mesh(icoGeo, icoMat));
+
+      const ringGeo = new THREE.TorusGeometry(2.3, 0.03, 16, 100);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xF59E0B, transparent: true, opacity: 0.45 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2.4;
+      coreGroup.add(ring);
+      threeScene.add(coreGroup);
+
+      nodesGroup = new THREE.Group();
+      threeScene.add(nodesGroup);
+
+      rebuild3DNodes();
+      update3DCameraPosition();
+      attach3DInteractions(canvas);
+
+      threeInitialized = true;
+      animate3D();
+    }
+
+    function rebuild3DNodes() {
+      if (!nodesGroup) return;
+      while (nodesGroup.children.length) nodesGroup.remove(nodesGroup.children[0]);
+      nodeMeshes = [];
+
+      const labelsContainer = document.getElementById('constellation-labels');
+      labelsContainer.innerHTML = '';
+
+      const count = state.visions.length;
+      const orbitRadius = 5.6;
+
+      state.visions.forEach((v, i) => {
+        const angle = (i / count) * Math.PI * 2;
+        const yOffset = Math.sin(angle * 2) * 1.4;
+        const x = Math.cos(angle) * orbitRadius;
+        const z = Math.sin(angle) * orbitRadius;
+
+        const isCyber = v.category === 'cyber';
+        const colorHex = isCyber ? 0x06B6D4 : 0xF59E0B;
+
+        const sphereGeo = new THREE.SphereGeometry(0.55, 28, 28);
+        const sphereMat = new THREE.MeshStandardMaterial({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+          metalness: 0.3
+        });
+        const mesh = new THREE.Mesh(sphereGeo, sphereMat);
+        mesh.position.set(x, yOffset, z);
+        mesh.userData = { visionId: v.id, basePos: new THREE.Vector3(x, yOffset, z), phase: i * 1.1 };
+
+        // Outer halo ring
+        const haloGeo = new THREE.RingGeometry(0.72, 0.82, 32);
+        const haloMat = new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.55 });
+        const halo = new THREE.Mesh(haloGeo, haloMat);
+        mesh.add(halo);
+
+        nodesGroup.add(mesh);
+
+        // Constellation line to core
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(x, yOffset, z)
+        ]);
+        const lineMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.35 });
+        const line = new THREE.Line(lineGeo, lineMat);
+        nodesGroup.add(line);
+
+        // Floating HTML Label
+        const label = document.createElement('button');
+        label.className = 'node-label-3d';
+        label.innerHTML = `<span class="w-2 h-2 rounded-full" style="background: ${isCyber ? 'var(--accent-cyber)' : 'var(--accent-joy)'};"></span><span>${v.title}</span>`;
+        label.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDossier(v.id);
+        });
+        labelsContainer.appendChild(label);
+
+        nodeMeshes.push({ mesh, halo, label, vision: v });
+      });
+    }
+
+    function update3DThemeColors() {
+      if (!starField) return;
+      const isLight = state.theme === 'editorial-light';
+      starField.material.color.setHex(isLight ? 0x475569 : 0x94A3B8);
+    }
+
+    function update3DCameraPosition() {
+      threeCamera.position.x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      threeCamera.position.y = spherical.radius * Math.cos(spherical.phi);
+      threeCamera.position.z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      threeCamera.lookAt(0, 0, 0);
+    }
+
+    function attach3DInteractions(canvas) {
+      let dragDistance = 0;
+
+      const onDown = (clientX, clientY) => {
+        isPointerDown = true;
+        dragDistance = 0;
+        prevPointer = { x: clientX, y: clientY };
+      };
+      const onMove = (clientX, clientY) => {
+        if (!isPointerDown) return;
+        const dx = clientX - prevPointer.x;
+        const dy = clientY - prevPointer.y;
+        dragDistance += Math.abs(dx) + Math.abs(dy);
+        spherical.theta -= dx * 0.007;
+        spherical.phi = Math.max(0.35, Math.min(Math.PI - 0.35, spherical.phi - dy * 0.007));
+        prevPointer = { x: clientX, y: clientY };
+        update3DCameraPosition();
+      };
+      const onUp = (clientX, clientY) => {
+        if (isPointerDown && dragDistance < 6) {
+          const rect = canvas.getBoundingClientRect();
+          pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, threeCamera);
+          const hits = raycaster.intersectObjects(nodeMeshes.map(n => n.mesh));
+          if (hits.length > 0) {
+            openDossier(hits[0].object.userData.visionId);
+          }
+        }
+        isPointerDown = false;
+      };
+
+      canvas.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', (e) => onUp(e.clientX, e.clientY));
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length === 1) onUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        spherical.radius = Math.max(7.5, Math.min(22, spherical.radius + e.deltaY * 0.01));
+        update3DCameraPosition();
+      }, { passive: false });
+    }
+
+    function toggle3DRotation() {
+      is3DRotating = !is3DRotating;
+      document.getElementById('btn-3d-rotate').textContent = is3DRotating ? '⏸ Pause Orbit' : '▶ Resume Orbit';
+    }
+
+    function reset3DCamera() {
+      spherical = { theta: 0.4, phi: 1.25, radius: 13.5 };
+      update3DCameraPosition();
+    }
+
+    function resize3D() {
+      if (!threeRenderer || !threeCamera) return;
+      const wrapper = document.getElementById('constellation-wrapper');
+      if (!wrapper.clientWidth || !wrapper.clientHeight) return;
+      threeCamera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+      threeCamera.updateProjectionMatrix();
+      threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (state.mode !== '3d') return;
+
+      const t = performance.now() * 0.001;
+      if (coreGroup) {
+        coreGroup.rotation.y += 0.004;
+        coreGroup.rotation.x += 0.002;
+      }
+      if (is3DRotating && !isPointerDown) {
+        spherical.theta += 0.0022;
+        update3DCameraPosition();
+      }
+      if (starField) {
+        starField.rotation.y += 0.0004;
+      }
+
+      const wrapper = document.getElementById('constellation-wrapper');
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+
+      nodeMeshes.forEach(({ mesh, halo, label }) => {
+        halo.lookAt(threeCamera.position);
+        const projected = mesh.position.clone().project(threeCamera);
+        const x = (projected.x * 0.5 + 0.5) * w;
+        const y = (-projected.y * 0.5 + 0.5) * h;
+        const visible = projected.z < 1;
+        label.style.left = `${x}px`;
+        label.style.top = `${y}px`;
+        label.style.opacity = visible ? '1' : '0';
+        label.style.pointerEvents = visible ? 'auto' : 'none';
+      });
+
+      threeRenderer.render(threeScene, threeCamera);
+    }
+
+    /* =========================================================================
+       9. EXPORT STUDIO (HTML5 CANVAS HIGH-RES PNG RENDERER)
+       ========================================================================= */
+    const EXPORT_CONFIGS = {
+      cover:     { w: 1200, h: 800,  cols: 3, rows: 2, topPad: 155, label: 'VISION_OS_2027_Showcase_Cover_3x2.png' },
+      social:    { w: 1080, h: 1350, cols: 2, rows: 3, topPad: 210, label: 'VISION_OS_2027_Social_4x5.png' },
+      wallpaper: { w: 1080, h: 2340, cols: 2, rows: 3, topPad: 560, label: 'VISION_OS_2027_Phone_Wallpaper.png' }
+    };
+
+    function openExportModal() {
+      openModal('export-modal');
+      renderExportPreview(state.exportFormat);
+    }
+
+    function loadImageSafe(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function renderExportPreview(fmt) {
+      state.exportFormat = fmt;
+      document.querySelectorAll('.export-fmt-btn').forEach(btn => {
+        const active = btn.getAttribute('data-export-fmt') === fmt;
+        btn.style.borderColor = active ? 'var(--accent-cyber)' : 'var(--border-subtle)';
+        btn.style.background = active ? 'var(--accent-cyber-soft)' : 'var(--bg-primary)';
+      });
+
+      const cfg = EXPORT_CONFIGS[fmt];
+      const canvas = document.getElementById('export-preview-canvas');
+      canvas.width = cfg.w;
+      canvas.height = cfg.h;
+      const ctx = canvas.getContext('2d');
+
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--bg-primary').trim() || '#070B14';
+      const cardBg = cs.getPropertyValue('--bg-secondary').trim() || '#0D1424';
+      const textPrimary = cs.getPropertyValue('--text-primary').trim() || '#F8FAFC';
+      const textSecondary = cs.getPropertyValue('--text-secondary').trim() || '#94A3B8';
+      const accentCyber = cs.getPropertyValue('--accent-cyber').trim() || '#06B6D4';
+      const accentJoy = cs.getPropertyValue('--accent-joy').trim() || '#F59E0B';
+
+      document.getElementById('export-status').textContent = 'Rendering high-resolution canvas...';
+
+      // Background
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cfg.w, cfg.h);
+
+      // Subtle ambient radial glows
+      const g1 = ctx.createRadialGradient(0, 0, 40, 0, 0, cfg.w * 0.7);
+      g1.addColorStop(0, accentCyber + '33');
+      g1.addColorStop(1, 'transparent');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, cfg.w, cfg.h);
+
+      const g2 = ctx.createRadialGradient(cfg.w, cfg.h, 40, cfg.w, cfg.h, cfg.w * 0.7);
+      g2.addColorStop(0, accentJoy + '33');
+      g2.addColorStop(1, 'transparent');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, cfg.w, cfg.h);
+
+      // Header Typography
+      const padX = 56;
+      const headerY = fmt === 'wallpaper' ? 430 : 74;
+      ctx.fillStyle = accentCyber;
+      ctx.font = '600 18px "JetBrains Mono", monospace';
+      ctx.fillText('VISION.OS // 2027 COMMAND CENTER', padX, headerY);
+
+      ctx.fillStyle = textPrimary;
+      ctx.font = '700 46px "Space Grotesk", sans-serif';
+      ctx.fillText('2027 VISION BOARD', padX, headerY + 50);
+
+      // Telemetry Badge
+      const totalM = state.visions.reduce((acc, v) => acc + v.milestones.length, 0) || 1;
+      const doneM = state.visions.reduce((acc, v) => acc + v.milestones.filter(m => m.done).length, 0);
+      const pct = Math.round((doneM / totalM) * 100);
+      ctx.fillStyle = textSecondary;
+      ctx.font = '600 18px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`READINESS: ${pct}% (${doneM}/${totalM})`, cfg.w - padX, headerY + 46);
+      ctx.textAlign = 'left';
+
+      // Draw up to 6 Vision Cards
+      const items = state.visions.slice(0, 6);
+      const gap = 24;
+      const bottomPad = 60;
+      const availW = cfg.w - padX * 2;
+      const availH = cfg.h - cfg.topPad - bottomPad;
+      const cardW = (availW - gap * (cfg.cols - 1)) / cfg.cols;
+      const cardH = (availH - gap * (cfg.rows - 1)) / cfg.rows;
+
+      const loadedImgs = await Promise.all(items.map(v => loadImageSafe(v.image)));
+
+      items.forEach((v, idx) => {
+        const col = idx % cfg.cols;
+        const row = Math.floor(idx / cfg.cols);
+        const x = padX + col * (cardW + gap);
+        const y = cfg.topPad + row * (cardH + gap);
+        const isCyber = v.category === 'cyber';
+        const accent = isCyber ? accentCyber : accentJoy;
+
+        ctx.save();
+        drawRoundedRect(ctx, x, y, cardW, cardH, 22);
+        ctx.fillStyle = cardBg;
+        ctx.fill();
+        ctx.clip();
+
+        // Image area (top 55%)
+        const imgH = cardH * 0.56;
+        const img = loadedImgs[idx];
+        if (img) {
+          const scale = Math.max(cardW / img.width, imgH / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          ctx.drawImage(img, x + (cardW - dw) / 2, y + (imgH - dh) / 2, dw, dh);
+        } else {
+          const fallbackGrad = ctx.createLinearGradient(x, y, x + cardW, y + imgH);
+          fallbackGrad.addColorStop(0, bg);
+          fallbackGrad.addColorStop(1, accent);
+          ctx.fillStyle = fallbackGrad;
+          ctx.fillRect(x, y, cardW, imgH);
+        }
+
+        // Dark gradient over image bottom
+        const imgGrad = ctx.createLinearGradient(x, y, x, y + imgH);
+        imgGrad.addColorStop(0, 'rgba(0,0,0,0.1)');
+        imgGrad.addColorStop(1, 'rgba(0,0,0,0.75)');
+        ctx.fillStyle = imgGrad;
+        ctx.fillRect(x, y, cardW, imgH);
+
+        // Quarter pill
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        drawRoundedRect(ctx, x + cardW - 92, y + 14, 78, 26, 13);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.fillText(v.quarter, x + cardW - 80, y + 31);
+
+        // Title
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 22px "Space Grotesk", sans-serif';
+        ctx.fillText(v.title.slice(0, 26), x + 18, y + imgH - 16);
+
+        // Scene text (wrapped 2 lines)
+        ctx.fillStyle = textSecondary;
+        ctx.font = '400 14px "Inter", sans-serif';
+        const words = v.scene.split(' ');
+        let line1 = '', line2 = '';
+        for (const w of words) {
+          if (ctx.measureText(line1 + w).width < cardW - 36) line1 += w + ' ';
+          else if (ctx.measureText(line2 + w).width < cardW - 44) line2 += w + ' ';
+        }
+        ctx.fillText(line1.trim(), x + 18, y + imgH + 28);
+        ctx.fillText(line2.trim() + (words.length > 10 ? '...' : ''), x + 18, y + imgH + 48);
+
+        // Accent bar at bottom
+        ctx.fillStyle = accent;
+        ctx.fillRect(x, y + cardH - 5, cardW, 5);
+        ctx.restore();
+
+        // Card border
+        drawRoundedRect(ctx, x, y, cardW, cardH, 22);
+        ctx.strokeStyle = accent + '55';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      document.getElementById('export-status').textContent = `Rendered ${cfg.w} × ${cfg.h} px (${cfg.label})`;
+    }
+
+    function downloadExportPNG() {
+      const canvas = document.getElementById('export-preview-canvas');
+      const cfg = EXPORT_CONFIGS[state.exportFormat];
+      try {
+        const link = document.createElement('a');
+        link.download = cfg.label;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(`Downloaded ${cfg.label}`);
+      } catch (err) {
+        showToast('Export blocked by image CORS — try uploading a local image');
+      }
+    }
+
+    /* =========================================================================
+       10. MODAL HELPERS & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === '1') switchMode('board');
+      if (e.key === '2') switchMode('3d');
+      if (e.key.toLowerCase() === 'n') openAddModal();
+      if (e.key.toLowerCase() === 'e') openExportModal();
+      if (e.key === 'Escape') {
+        ['dossier-modal', 'add-modal', 'export-modal'].forEach(closeModal);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (threeInitialized && state.mode === '3d') resize3D();
+    });
+
+    /* =========================================================================
+       11. INITIALIZATION ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      loadState();
+      setTheme(state.theme);
+      updateFilterButtons();
+      renderBoard();
+      updateTelemetry();
+      switchMode('board');
+    };
+  </script>
+</body>
+</html>
