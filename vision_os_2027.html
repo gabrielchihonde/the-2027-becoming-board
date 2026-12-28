@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber-dark" data-card-style="glass">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VISION.OS // 2027 — Interactive Vision Board &amp; Studio</title>
+
+  <!-- Google Fonts: Space Grotesk (Display), Inter (UI), JetBrains Mono (Technical) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & 5 CURATED VISUAL THEMES
+       ========================================================================= */
+    :root, [data-theme="cyber-dark"] {
+      --bg-primary: #070B14;
+      --bg-secondary: #0E1628;
+      --bg-card: rgba(15, 23, 42, 0.74);
+      --bg-card-hover: rgba(22, 34, 61, 0.92);
+      --bg-glass: rgba(10, 16, 30, 0.82);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #06B6D4;
+      --accent-2: #F59E0B;
+      --accent-soft: rgba(6, 182, 212, 0.16);
+      --accent-glow: rgba(6, 182, 212, 0.38);
+      --grid-color: rgba(6, 182, 212, 0.05);
+      --shadow-card: 0 18px 40px -15px rgba(0, 0, 0, 0.72);
+      --canvas-bg: #070B14;
+    }
+
+    [data-theme="editorial-light"] {
+      --bg-primary: #F8FAFC;
+      --bg-secondary: #EEF2F6;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-card-hover: rgba(255, 255, 255, 1);
+      --bg-glass: rgba(248, 250, 252, 0.88);
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #2563EB;
+      --accent-2: #EA580C;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --accent-glow: rgba(37, 99, 235, 0.26);
+      --grid-color: rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 16px 36px -14px rgba(15, 23, 42, 0.12);
+      --canvas-bg: #EEF2F6;
+    }
+
+    [data-theme="sunset-horizon"] {
+      --bg-primary: #140E24;
+      --bg-secondary: #1E1538;
+      --bg-card: rgba(34, 23, 64, 0.78);
+      --bg-card-hover: rgba(45, 31, 84, 0.92);
+      --bg-glass: rgba(20, 14, 36, 0.84);
+      --border-subtle: rgba(251, 113, 133, 0.2);
+      --border-strong: rgba(251, 191, 36, 0.35);
+      --text-primary: #FFF7ED;
+      --text-secondary: #D8B4FE;
+      --text-muted: #A78BFA;
+      --accent: #FB7185;
+      --accent-2: #FBBF24;
+      --accent-soft: rgba(251, 113, 133, 0.18);
+      --accent-glow: rgba(251, 113, 133, 0.4);
+      --grid-color: rgba(251, 113, 133, 0.06);
+      --shadow-card: 0 18px 42px -15px rgba(8, 4, 20, 0.75);
+      --canvas-bg: #140E24;
+    }
+
+    [data-theme="warm-minimalist"] {
+      --bg-primary: #F7F3EC;
+      --bg-secondary: #EFE9DF;
+      --bg-card: rgba(255, 253, 249, 0.92);
+      --bg-card-hover: rgba(255, 255, 255, 1);
+      --bg-glass: rgba(247, 243, 236, 0.88);
+      --border-subtle: rgba(68, 64, 60, 0.12);
+      --border-strong: rgba(68, 64, 60, 0.24);
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+      --accent: #C2410C;
+      --accent-2: #0F766E;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --accent-glow: rgba(194, 65, 12, 0.24);
+      --grid-color: rgba(68, 64, 60, 0.04);
+      --shadow-card: 0 14px 32px -14px rgba(28, 25, 23, 0.12);
+      --canvas-bg: #EFE9DF;
+    }
+
+    [data-theme="emerald-prestige"] {
+      --bg-primary: #061410;
+      --bg-secondary: #0B221C;
+      --bg-card: rgba(12, 36, 29, 0.78);
+      --bg-card-hover: rgba(16, 48, 39, 0.92);
+      --bg-glass: rgba(6, 20, 16, 0.85);
+      --border-subtle: rgba(52, 211, 153, 0.18);
+      --border-strong: rgba(212, 175, 55, 0.38);
+      --text-primary: #ECFDF5;
+      --text-secondary: #A7F3D0;
+      --text-muted: #6EE7B7;
+      --accent: #10B981;
+      --accent-2: #D4AF37;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --accent-glow: rgba(16, 185, 129, 0.36);
+      --grid-color: rgba(16, 185, 129, 0.05);
+      --shadow-card: 0 18px 42px -15px rgba(2, 10, 8, 0.78);
+      --canvas-bg: #061410;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .ambient-glow-1, .ambient-glow-2 {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(56px);
+      opacity: 0.2;
+    }
+    .ambient-glow-1 {
+      top: -120px; left: -100px; width: 460px; height: 460px;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    }
+    .ambient-glow-2 {
+      bottom: -140px; right: -100px; width: 480px; height: 480px;
+      background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);
+    }
+
+    .glass-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* =========================================================================
+       2. CARD STYLES (GLASS, POLAROID, CLEAN)
+       ========================================================================= */
+    .vision-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.24s ease,
+                  border-color 0.24s ease,
+                  opacity 0.24s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .vision-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+      box-shadow: 0 22px 44px -16px var(--accent-glow);
+    }
+
+    /* Polaroid Card Style */
+    [data-card-style="polaroid"] .vision-card {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 12px;
+      padding: 12px 12px 16px 12px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+    }
+    [data-card-style="polaroid"] .vision-card .card-img-wrap {
+      border-radius: 6px;
+    }
+    [data-card-style="polaroid"] .vision-card .card-body {
+      padding: 14px 4px 2px 4px;
+    }
+    [data-card-style="polaroid"] .vision-card .card-scene-text {
+      color: #475569 !important;
+    }
+    [data-card-style="polaroid"] .vision-card .card-meta-text {
+      color: #64748B !important;
+    }
+
+    /* Clean Card Style */
+    [data-card-style="clean"] .vision-card {
+      background: var(--bg-secondary);
+      backdrop-filter: none;
+      border-radius: 16px;
+      box-shadow: none;
+      border: 1px solid var(--border-strong);
+    }
+
+    .vision-card.dragging { opacity: 0.45; transform: scale(0.97); }
+    .vision-card.drag-over { border-style: dashed; border-width: 2px; border-color: var(--accent); }
+    .vision-card.dimmed-quarter { opacity: 0.3; filter: grayscale(45%); }
+
+    /* Portrait-safe framing so heads are never sliced off */
+    .portrait-frame {
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    /* Dynamic Adaptive Scrim & Frosted Badges for 100% Text Legibility */
+    .adaptive-scrim {
+      background: linear-gradient(
+        to top,
+        rgba(7, 11, 20, var(--scrim-strength, 0.85)) 0%,
+        rgba(7, 11, 20, calc(var(--scrim-strength, 0.85) * 0.55)) 42%,
+        rgba(7, 11, 20, 0.14) 75%,
+        rgba(7, 11, 20, 0.32) 100%
+      );
+      transition: background 0.3s ease;
+    }
+
+    .badge-frosted {
+      background: rgba(10, 14, 22, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-title-shadow {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    .starter-inline-card {
+      background: var(--bg-card);
+      border: 2px dashed var(--border-strong);
+      border-radius: 24px;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .starter-inline-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px -12px var(--accent-glow);
+    }
+
+    /* =========================================================================
+       3. 3D CONSTELLATION CONTAINER
+       ========================================================================= */
+    #constellation-wrapper {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 230px);
+      min-height: 500px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--canvas-bg);
+      box-shadow: var(--shadow-card);
+    }
+    #constellation-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #constellation-canvas:active { cursor: grabbing; }
+
+    .node-label-3d {
+      position: absolute;
+      transform: translate(-50%, -140%);
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+    .node-label-3d:hover { transform: translate(-50%, -150%) scale(1.06); border-color: var(--accent); }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate { animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-grid-pattern relative">
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+
+  <!-- =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 glass-panel border-b" style="border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Brand + Saved Indicator -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-mono-tech font-bold text-sm shadow-lg"
+               style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+            27
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none">
+                VISION.OS <span class="font-mono-tech text-xs opacity-70">// 2027</span>
+              </h1>
+              <span id="saved-indicator" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold"
+                    style="background: var(--accent-soft); color: var(--accent);">
+                Saved ✓
+              </span>
+            </div>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">
+              Interactive 2027 Vision Board &amp; Milestone Command Center
+            </p>
+          </div>
+        </div>
+
+        <!-- TOP-LEVEL WORKSPACE SWITCHER (Creator's Board vs My Vision Studio) -->
+        <div class="flex items-center p-1 rounded-xl border" style="background: var(--bg-secondary); border-color: var(--border-subtle);">
+          <button id="tab-creator" onclick="switchWorkspace('creator')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>✦ Creator's Board</span>
+          </button>
+          <button id="tab-studio" onclick="switchWorkspace('studio')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>⚡ My Vision Studio</span>
+          </button>
+        </div>
+
+        <!-- Right Controls: Customize, JSON Backup, PNG Export -->
+        <div class="flex items-center gap-2 relative">
+          <!-- Customize Popover Trigger -->
+          <button id="btn-customize" onclick="toggleCustomizePopover()"
+                  class="px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 hover:opacity-90"
+                  style="background: var(--bg-secondary); border-color: var(--border-strong); color: var(--text-primary);">
+            <span>🎨</span>
+            <span class="hidden sm:inline">Theme</span>
+          </button>
+
+          <!-- Export PNG -->
+          <button onclick="openExportModal()"
+                  class="px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 hover:opacity-90"
+                  style="background: var(--bg-secondary); border-color: var(--border-strong); color: var(--text-primary);">
+            <span>⬇</span>
+            <span class="hidden md:inline">Export PNG</span>
+          </button>
+
+          <!-- Add Vision (Visible in Studio) / Build Mine (Visible in Creator) -->
+          <button id="btn-primary-cta" onclick="handlePrimaryCTA()"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition-all hover:brightness-110"
+                  style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+            Build My Vision &rarr;
+          </button>
+
+          <!-- CUSTOMIZE POPOVER -->
+          <div id="customize-popover" class="hidden absolute right-0 top-12 w-72 glass-panel rounded-2xl p-4 shadow-2xl border z-50 modal-animate"
+               style="background: var(--bg-secondary); border-color: var(--border-strong);">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-[11px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Visual Theme</span>
+              <button onclick="toggleCustomizePopover(false)" class="text-sm opacity-70 hover:opacity-100">&times;</button>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5 mb-4">
+              <button onclick="setTheme('cyber-dark')" data-theme-opt="cyber-dark" class="theme-opt-btn px-3 py-2 rounded-xl text-xs font-medium text-left border flex items-center justify-between">
+                <span>🌙 Cyber Dark</span><span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+              </button>
+              <button onclick="setTheme('editorial-light')" data-theme-opt="editorial-light" class="theme-opt-btn px-3 py-2 rounded-xl text-xs font-medium text-left border flex items-center justify-between">
+                <span>☀️ Editorial Light</span><span class="w-3 h-3 rounded-full bg-blue-600"></span>
+              </button>
+              <button onclick="setTheme('sunset-horizon')" data-theme-opt="sunset-horizon" class="theme-opt-btn px-3 py-2 rounded-xl text-xs font-medium text-left border flex items-center justify-between">
+                <span>🌅 Sunset Horizon</span><span class="w-3 h-3 rounded-full bg-rose-400"></span>
+              </button>
+              <button onclick="setTheme('warm-minimalist')" data-theme-opt="warm-minimalist" class="theme-opt-btn px-3 py-2 rounded-xl text-xs font-medium text-left border flex items-center justify-between">
+                <span>🍂 Warm Minimalist</span><span class="w-3 h-3 rounded-full bg-orange-700"></span>
+              </button>
+              <button onclick="setTheme('emerald-prestige')" data-theme-opt="emerald-prestige" class="theme-opt-btn px-3 py-2 rounded-xl text-xs font-medium text-left border flex items-center justify-between">
+                <span>💎 Emerald Prestige</span><span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              </button>
+            </div>
+
+            <div class="mb-4">
+              <label class="block font-mono-tech text-[11px] uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Custom Accent Color</label>
+              <div class="flex items-center gap-2">
+                <input id="custom-accent-picker" type="color" value="#06B6D4" oninput="setCustomAccent(this.value)"
+                       class="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent" />
+                <button onclick="resetCustomAccent()" class="text-xs px-2.5 py-1.5 rounded-lg border" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+                  Reset Theme Default
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="block font-mono-tech text-[11px] uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Card Style</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setCardStyle('glass')" data-style-opt="glass" class="style-opt-btn py-1.5 rounded-lg text-xs font-medium border">Glass</button>
+                <button onclick="setCardStyle('polaroid')" data-style-opt="polaroid" class="style-opt-btn py-1.5 rounded-lg text-xs font-medium border">Polaroid</button>
+                <button onclick="setCardStyle('clean')" data-style-opt="clean" class="style-opt-btn py-1.5 rounded-lg text-xs font-medium border">Clean</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN WORKSPACE
+       ========================================================================= -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+
+    <!-- CREATOR'S BOARD BANNER (Shown only in Creator's Board mode) -->
+    <section id="creator-banner" class="glass-panel rounded-2xl p-5 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech uppercase font-bold"
+                style="background: var(--accent-soft); color: var(--accent);">
+            Featured 2027 Showcase &middot; Read-Only
+          </span>
+        </div>
+        <h2 class="font-display font-bold text-xl sm:text-2xl">Creator's 2027 Vision Board</h2>
+        <p class="text-xs sm:text-sm mt-1 max-w-2xl" style="color: var(--text-secondary);">
+          Explore a complete 2027 blueprint blending Cybersecurity Mastery with Travel &amp; Shared Joy. Click any card or 3D node to inspect its milestones, then build your own board in My Vision Studio.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="cloneCreatorToStudio()"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all hover:opacity-90"
+                style="background: var(--bg-secondary); border-color: var(--border-strong); color: var(--text-primary);">
+          ⧉ Clone to My Studio
+        </button>
+        <button onclick="switchWorkspace('studio')"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition-all hover:brightness-110"
+                style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+          Build My Own 2027 Vision &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- STUDIO TOOLBAR (Shown only in My Vision Studio mode) -->
+    <section id="studio-banner" class="hidden glass-panel rounded-2xl p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div>
+          <h2 class="font-display font-bold text-lg">My Vision Studio</h2>
+          <p class="text-xs" style="color: var(--text-secondary);">
+            100% private local workspace (IndexedDB). Download your board and milestones as a file to reopen on any device.
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="pinned-counter" class="font-mono-tech text-xs px-2.5 py-1.5 rounded-xl border"
+              style="background: var(--bg-secondary); border-color: var(--border-subtle); color: var(--accent);">
+          📌 0 / 6 Pinned
+        </span>
+        <button onclick="openStarterModal()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold border hover:opacity-90"
+                style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);">
+          ✨ Starter Ideas
+        </button>
+        <button onclick="exportProjectJSON()"
+                title="Download your board and milestones as a file to reopen on any device"
+                class="px-3 py-1.5 rounded-xl text-xs font-medium border hover:opacity-90"
+                style="background: var(--bg-secondary); border-color: var(--border-strong);">
+          💾 Save Backup
+        </button>
+        <label title="Restore a previously saved backup file"
+               class="px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer hover:opacity-90"
+               style="background: var(--bg-secondary); border-color: var(--border-strong);">
+          📂 Restore Backup
+          <input type="file" accept=".json" class="hidden" onchange="importProjectJSON(event)" />
+        </label>
+        <button onclick="openAddModal()"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow"
+                style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+          + Add Vision
+        </button>
+      </div>
+    </section>
+
+    <!-- LIVE 2027 READINESS TELEMETRY HUD & VIEW/FILTER CONTROLS -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Telemetry Progress -->
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono-tech text-xs uppercase tracking-widest font-semibold" style="color: var(--accent);">
+                2027 Readiness Telemetry
+              </span>
+              <span id="telemetry-stats" class="font-mono-tech text-xs px-2 py-0.5 rounded-md"
+                    style="background: var(--bg-secondary); color: var(--text-secondary);">
+                0 Goals &middot; 0 / 0 Milestones
+              </span>
+            </div>
+            <span id="telemetry-percent" class="font-display font-bold text-xl sm:text-2xl">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-secondary);">
+            <div id="telemetry-bar" class="h-full rounded-full transition-all duration-500"
+                 style="width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+          </div>
+        </div>
+
+        <!-- Dual-View Switcher + Filters -->
+        <div class="flex flex-wrap items-center gap-2 lg:pl-5 lg:border-l" style="border-color: var(--border-subtle);">
+          <!-- Pinboard vs 3D -->
+          <div class="flex items-center p-1 rounded-xl border" style="background: var(--bg-secondary); border-color: var(--border-subtle);">
+            <button id="btn-view-board" onclick="switchViewMode('board')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">
+              ⊞ Pinboard
+            </button>
+            <button id="btn-view-3d" onclick="switchViewMode('3d')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all">
+              ◎ 3D Orbits
+            </button>
+          </div>
+
+          <!-- Category Dropdown -->
+          <select id="filter-category" onchange="setCategoryFilter(this.value)"
+                  class="rounded-xl px-2.5 py-1.5 text-xs font-medium border outline-none"
+                  style="background: var(--bg-secondary); border-color: var(--border-subtle); color: var(--text-primary);">
+            <option value="all">All Categories</option>
+          </select>
+
+          <!-- Quarter Scrubber -->
+          <div class="flex items-center gap-1 p-1 rounded-xl border font-mono-tech" style="background: var(--bg-secondary); border-color: var(--border-subtle);">
+            <button onclick="setQuarterFilter('all')" data-q-btn="all" class="px-2 py-1 rounded-lg text-[11px] font-semibold">ALL</button>
+            <button onclick="setQuarterFilter('Q1')" data-q-btn="Q1" class="px-2 py-1 rounded-lg text-[11px] font-semibold">Q1</button>
+            <button onclick="setQuarterFilter('Q2')" data-q-btn="Q2" class="px-2 py-1 rounded-lg text-[11px] font-semibold">Q2</button>
+            <button onclick="setQuarterFilter('Q3')" data-q-btn="Q3" class="px-2 py-1 rounded-lg text-[11px] font-semibold">Q3</button>
+            <button onclick="setQuarterFilter('Q4')" data-q-btn="Q4" class="px-2 py-1 rounded-lg text-[11px] font-semibold">Q4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW MODE A: DRAGGABLE VISION PINBOARD
+         ======================================================================= -->
+    <section id="view-board">
+      <div id="vision-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <!-- Empty Studio State -->
+      <div id="empty-studio-state" class="hidden glass-panel rounded-3xl p-10 text-center max-w-xl mx-auto my-8">
+        <div class="text-4xl mb-3">✨</div>
+        <h3 class="font-display font-bold text-xl mb-2">Your 2027 Vision Studio is Ready</h3>
+        <p class="text-sm mb-6" style="color: var(--text-secondary);">
+          Start from scratch by adding your first 2027 goal, or clone the Creator's Board as a template to customize.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="openAddModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg"
+                  style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+            + Create First Vision
+          </button>
+          <button onclick="openStarterModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold border"
+                  style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);">
+            ✨ Browse Starter Ideas
+          </button>
+          <button onclick="cloneCreatorToStudio()" class="px-5 py-2.5 rounded-xl text-sm font-semibold border"
+                  style="border-color: var(--border-strong);">
+            ⧉ Clone Creator's Board
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW MODE B: 3D SPATIAL CONSTELLATION (THREE.JS)
+         ======================================================================= -->
+    <section id="view-3d" class="hidden">
+      <div id="constellation-wrapper">
+        <canvas id="constellation-canvas"></canvas>
+        <div id="constellation-labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Floating Control Hint -->
+        <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="glass-panel px-3.5 py-2 rounded-xl pointer-events-auto flex items-center gap-2.5 text-xs">
+            <span class="font-mono-tech font-bold" style="color: var(--accent);">3D ORBITS</span>
+            <span style="color: var(--text-secondary);">Drag to orbit &bull; Scroll to zoom &bull; Click any node to open</span>
+          </div>
+          <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btn-3d-rotate" onclick="toggle3DRotation()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech">
+              ⏸ Pause Orbit
+            </button>
+            <button onclick="reset3DCamera()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech">
+              ⌖ Recenter
+            </button>
+          </div>
+        </div>
+
+        <!-- Functional Orbit Legend -->
+        <div class="absolute bottom-4 left-4 glass-panel px-3.5 py-2 rounded-xl flex flex-wrap items-center gap-4 text-xs pointer-events-none">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
+            Inner Orbit: Q1–Q2 Goals
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent-2);"></span>
+            Outer Orbit: Q3–Q4 Goals
+          </span>
+          <span class="opacity-75">Brightness = Milestone Progress</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: UPGRADED VISION DOSSIER
+       ========================================================================= -->
+  <div id="dossier-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="modal-animate glass-panel w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl border shadow-2xl"
+         style="background: var(--bg-secondary); border-color: var(--border-strong);">
+
+      <!-- Hero Image -->
+      <div class="relative h-52 sm:h-60 w-full overflow-hidden rounded-t-3xl">
+        <img id="dossier-img" src="" alt="Vision Artwork" class="w-full h-full portrait-frame" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+        <button onclick="closeModal('dossier-modal')"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center text-lg hover:bg-black/80">
+          &times;
+        </button>
+        <div class="absolute bottom-4 left-5 right-5">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="dossier-cat-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech font-semibold uppercase"
+                  style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);"></span>
+            <span id="dossier-quarter-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech bg-white/15 text-white"></span>
+            <span id="dossier-readonly-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              Read-Only Showcase
+            </span>
+          </div>
+          <h2 id="dossier-title-display" class="font-display font-bold text-2xl text-white"></h2>
+        </div>
+      </div>
+
+      <!-- Dossier Body -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Read-only Clone Callout (Creator Mode) -->
+        <div id="dossier-creator-notice" class="hidden p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2"
+             style="background: var(--bg-primary); border-color: var(--border-subtle);">
+          <span class="text-xs" style="color: var(--text-secondary);">Viewing Creator's Board. Clone to your Studio to edit milestones and artwork.</span>
+          <button onclick="closeModal('dossier-modal'); cloneCreatorToStudio();"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold"
+                  style="background: var(--accent-soft); color: var(--accent);">
+            Clone to My Studio &rarr;
+          </button>
+        </div>
+
+        <!-- Editable Metadata Grid (Title, Category, Quarter, Target Date, Status) -->
+        <div id="dossier-meta-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Goal Title</label>
+            <input id="dossier-title-input" type="text" class="w-full rounded-xl px-3 py-2 text-sm border outline-none"
+                   style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Status</label>
+            <select id="dossier-status-input" class="w-full rounded-xl px-3 py-2 text-xs border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);">
+              <option value="Not Started">Not Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Paused">Paused</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Target Date</label>
+            <input id="dossier-date-input" type="date" class="w-full rounded-xl px-3 py-2 text-xs border outline-none"
+                   style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Target Quarter</label>
+            <select id="dossier-quarter-input" class="w-full rounded-xl px-3 py-2 text-xs border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);">
+              <option value="Q1">Q1 2027 (Inner Orbit)</option>
+              <option value="Q2">Q2 2027 (Inner Orbit)</option>
+              <option value="Q3">Q3 2027 (Outer Orbit)</option>
+              <option value="Q4">Q4 2027 (Outer Orbit)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Category</label>
+            <select id="dossier-category-input" class="w-full rounded-xl px-3 py-2 text-xs border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></select>
+          </div>
+        </div>
+
+        <!-- Vivid Scene -->
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">2027 Vivid Scene</label>
+          <textarea id="dossier-scene-input" rows="3" class="w-full rounded-xl p-3 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <!-- Interactive Milestone Checklist -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono-tech text-[10px] uppercase" style="color: var(--text-muted);">Actionable Milestones</span>
+            <span id="dossier-progress-text" class="font-mono-tech text-xs font-semibold" style="color: var(--accent);">0%</span>
+          </div>
+          <div id="dossier-milestones" class="space-y-2 mb-2.5"></div>
+          <div id="dossier-add-milestone-row" class="flex gap-2">
+            <input id="new-milestone-input" type="text" placeholder="Add a new milestone step..."
+                   class="flex-1 rounded-xl px-3 py-2 text-xs border outline-none"
+                   style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault(); addDossierMilestone();}" />
+            <button onclick="addDossierMilestone()" class="px-3.5 py-2 rounded-xl text-xs font-semibold"
+                    style="background: var(--accent-soft); color: var(--accent);">
+              + Add
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Notes -->
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Progress Notes &amp; Reflection</label>
+          <textarea id="dossier-note-input" rows="2" placeholder="Next step, wins, or blockers..."
+                    class="w-full rounded-xl p-3 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <!-- Image Upload (Compressed Locally) -->
+        <div id="dossier-image-tools" class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2"
+             style="background: var(--bg-primary); border-color: var(--border-subtle);">
+          <span class="text-xs" style="color: var(--text-secondary);">Upload local photo (auto-compressed for fast IndexedDB storage)</span>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                 style="background: var(--accent-soft); color: var(--accent);">
+            Upload Photo
+            <input type="file" accept="image/*" class="hidden" onchange="handleDossierImageUpload(event)" />
+          </label>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border-subtle);">
+          <button id="dossier-delete-btn" onclick="deleteActiveVision()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">
+            Delete Vision
+          </button>
+          <button id="dossier-save-btn" onclick="saveDossierChanges()"
+                  class="px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg"
+                  style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: ADD NEW VISION (WITH 12 STARTER CATEGORIES + CUSTOM CATEGORY)
+       ========================================================================= -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="modal-animate glass-panel w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl border p-6 shadow-2xl"
+         style="background: var(--bg-secondary); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display font-bold text-xl">Create 2027 Vision</h2>
+        <button onclick="closeModal('add-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 text-lg">&times;</button>
+      </div>
+
+      <form id="add-vision-form" onsubmit="submitNewVision(event)" class="space-y-4">
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Goal Title *</label>
+          <input id="new-title" required maxlength="52" placeholder="e.g., Launch My AI Security Tool"
+                 class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                 style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Life Category</label>
+            <select id="new-category" onchange="toggleCustomCatInput()"
+                    class="w-full rounded-xl px-3 py-2.5 text-xs border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></select>
+          </div>
+          <div>
+            <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Target Quarter</label>
+            <select id="new-quarter" class="w-full rounded-xl px-3 py-2.5 text-xs border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);">
+              <option value="Q1">Q1 2027</option>
+              <option value="Q2">Q2 2027</option>
+              <option value="Q3">Q3 2027</option>
+              <option value="Q4">Q4 2027</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="custom-cat-wrap" class="hidden">
+          <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--accent);">New Custom Category Name *</label>
+          <input id="new-custom-category" placeholder="e.g., Music & Side Projects"
+                 class="w-full rounded-xl px-3.5 py-2 text-sm border outline-none"
+                 style="background: var(--bg-primary); border-color: var(--accent); color: var(--text-primary);" />
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Vivid 2027 Scene *</label>
+          <textarea id="new-scene" required rows="3" placeholder="Picture the exact moment you want to be in by the end of 2027..."
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Starter Milestones (one per line)</label>
+          <textarea id="new-milestones" rows="3" placeholder="Define first step&#10;Build weekly momentum&#10;Achieve &amp; celebrate"
+                    class="w-full rounded-xl px-3.5 py-2.5 text-sm border outline-none"
+                    style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase mb-1" style="color: var(--text-muted);">Photo (Optional — auto-compressed locally)</label>
+          <input id="new-image-file" type="file" accept="image/*" class="w-full text-xs" style="color: var(--text-secondary);" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('add-modal')" class="px-4 py-2 rounded-xl text-xs border" style="border-color: var(--border-subtle);">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold shadow-lg"
+                  style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+            Add to My Studio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: PNG EXPORT STUDIO
+       ========================================================================= -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="modal-animate glass-panel w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border p-6 shadow-2xl"
+         style="background: var(--bg-secondary); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-display font-bold text-xl">PNG Export Studio</h2>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Renders up to 6 pinned scenes using your active theme &amp; accent color.</p>
+        </div>
+        <button onclick="closeModal('export-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 text-lg">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <button onclick="renderExportPreview('cover')" data-export-fmt="cover" class="export-fmt-btn p-3 rounded-2xl border text-left">
+          <div class="font-display font-bold text-sm">3:2 Showcase Cover</div>
+          <div class="font-mono-tech text-[11px] opacity-75">1200 &times; 800 px</div>
+        </button>
+        <button onclick="renderExportPreview('social')" data-export-fmt="social" class="export-fmt-btn p-3 rounded-2xl border text-left">
+          <div class="font-display font-bold text-sm">4:5 Social Post</div>
+          <div class="font-mono-tech text-[11px] opacity-75">1080 &times; 1350 px</div>
+        </button>
+        <button onclick="renderExportPreview('wallpaper')" data-export-fmt="wallpaper" class="export-fmt-btn p-3 rounded-2xl border text-left">
+          <div class="font-display font-bold text-sm">Phone Wallpaper</div>
+          <div class="font-mono-tech text-[11px] opacity-75">1080 &times; 2340 px</div>
+        </button>
+      </div>
+
+      <div class="rounded-2xl border p-4 flex items-center justify-center mb-4"
+           style="background: var(--bg-primary); border-color: var(--border-subtle); min-height: 280px;">
+        <canvas id="export-preview-canvas" class="max-w-full max-h-[400px] rounded-xl shadow-2xl object-contain"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span id="export-status" class="font-mono-tech text-xs" style="color: var(--text-secondary);">Ready</span>
+        <div class="flex gap-2">
+          <button onclick="closeModal('export-modal')" class="px-4 py-2 rounded-xl text-xs border" style="border-color: var(--border-subtle);">Close</button>
+          <button onclick="downloadExportPNG()" class="px-5 py-2 rounded-xl text-xs font-semibold shadow-lg"
+                  style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+            ⬇ Download PNG
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: STARTER IDEAS LIBRARY (ALL 12 CATEGORIES, 24 READY-TO-ADD VISIONS)
+       ========================================================================= -->
+  <div id="starter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="modal-animate glass-panel w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden"
+         style="background: var(--bg-secondary); border-color: var(--border-strong);">
+      <div class="p-5 sm:p-6 border-b flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle);">
+        <div>
+          <h2 class="font-display font-bold text-xl">✨ 2027 Starter Ideas Library</h2>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
+            24 vivid starter visions across all 12 life categories. Add any template to your Studio in one click and customize it.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="starter-cat-filter" onchange="renderStarterIdeas()"
+                  class="rounded-xl px-3 py-1.5 text-xs font-medium border outline-none"
+                  style="background: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);"></select>
+          <button onclick="closeModal('starter-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 text-lg">&times;</button>
+        </div>
+      </div>
+      <div id="starter-ideas-grid" class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, STARTER CATEGORIES & CREATOR'S 6 PRE-LOADED SCENES
+       ========================================================================= */
+    const STARTER_CATEGORIES = [
+      'Career & Business', 'Financial Freedom', 'Education', 'Travel & Adventure',
+      'Health & Wellness', 'Faith & Spirituality', 'Love & Relationships', 'Family',
+      'Home & Lifestyle', 'Personal Growth', 'Community & Impact', 'Creativity'
+    ];
+
+    function createFallbackSVG(title, category) {
+      const safeTitle = (title || '2027 Vision').replace(/[<>&'"]/g, '');
+      const safeCat = (category || '2027').replace(/[<>&'"]/g, '');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="100%" stop-color="#06B6D4"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#g)"/>
+          <circle cx="650" cy="110" r="150" fill="#F59E0B" fill-opacity="0.22"/>
+          <text x="48" y="415" fill="#FFFFFF" font-family="sans-serif" font-size="32" font-weight="700">${safeTitle}</text>
+          <text x="48" y="455" fill="#CBD5E1" font-family="monospace" font-size="16">${safeCat.toUpperCase()} // 2027</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const CREATOR_VISIONS = [
+      {
+        id: 'c-1',
+        title: 'Certifications & Mastery',
+        category: 'Education',
+        quarter: 'Q1',
+        targetDate: '2027-03-28',
+        status: 'In Progress',
+        pinned: true,
+        scene: 'Opening my inbox to the official pass badge for my target cybersecurity certification, with my home lab humming on the desk beside me.',
+        image: 'images/1-certifications.jpg',
+        note: 'Daily 60-minute home-lab practice blocks.',
+        milestones: [
+          { text: 'Complete core study labs & notes', done: true },
+          { text: 'Score 85%+ on two full practice exams', done: true },
+          { text: 'Pass target cybersecurity certification', done: false }
+        ]
+      },
+      {
+        id: 'c-2',
+        title: 'Career Breakthrough',
+        category: 'Career & Business',
+        quarter: 'Q2',
+        targetDate: '2027-06-15',
+        status: 'In Progress',
+        pinned: true,
+        scene: 'Logging into Day 1 of my remote/hybrid Security & Detection Engineering role, shipping my first automated threat-detection pipeline.',
+        image: 'images/2-career.jpg',
+        note: 'Document every detection rule and incident playbook on GitHub.',
+        milestones: [
+          { text: 'Finalize security engineering portfolio & resume', done: true },
+          { text: 'Complete 10 targeted technical applications/interviews', done: false },
+          { text: 'Land Security Engineering role or high-impact internship', done: false }
+        ]
+      },
+      {
+        id: 'c-3',
+        title: 'AI x Security Builder',
+        category: 'Creativity',
+        quarter: 'Q2',
+        targetDate: '2027-05-30',
+        status: 'In Progress',
+        pinned: true,
+        scene: 'Demoing an open-source AI-powered SOC/forensics tool on GitHub that hits real community adoption and anchors my portfolio.',
+        image: 'images/3-ai-builder.jpg',
+        note: 'Include a crisp architecture diagram and 90-second live demo.',
+        milestones: [
+          { text: 'Ship v1.0 open-source AI security tool on GitHub', done: true },
+          { text: 'Publish architecture write-up & live demo video', done: false },
+          { text: 'Reach real community stars, forks, or contributor feedback', done: false }
+        ]
+      },
+      {
+        id: 'c-4',
+        title: 'Cybersecurity on the Road',
+        category: 'Travel & Adventure',
+        quarter: 'Q3',
+        targetDate: '2027-08-20',
+        status: 'Not Started',
+        pinned: true,
+        scene: 'Checking into a conference hotel or hackathon venue in a new city, lanyard around my neck, pitching a security build and meeting peers from around the world.',
+        image: 'images/4-cyber-road.jpg',
+        note: 'Apply early for student scholarships & hackathon travel grants.',
+        milestones: [
+          { text: 'Register for a regional/national security hackathon or conference', done: false },
+          { text: 'Prepare a 5-minute live build pitch', done: false },
+          { text: 'Connect with 10+ security engineers & peers in person', done: false }
+        ]
+      },
+      {
+        id: 'c-5',
+        title: 'Unplugged Exploration',
+        category: 'Travel & Adventure',
+        quarter: 'Q4',
+        targetDate: '2027-11-10',
+        status: 'Not Started',
+        pinned: true,
+        scene: 'Standing at a scenic viewpoint or wandering a vibrant street market in a place I\'ve never been before, backpack on, completely present with zero screens in sight.',
+        image: 'images/5-exploration.jpg',
+        note: 'Airplane mode on—just camera, notebook, and curiosity.',
+        milestones: [
+          { text: 'Pick a brand-new destination & budget', done: false },
+          { text: 'Book travel and pack light', done: false },
+          { text: 'Spend 48 hours fully unplugged exploring', done: false }
+        ]
+      },
+      {
+        id: 'c-6',
+        title: 'Shared Joy & Milestones',
+        category: 'Family',
+        quarter: 'Q4',
+        targetDate: '2027-12-18',
+        status: 'Not Started',
+        pinned: true,
+        scene: 'Laughing over dinner with close friends or family after wrapping up a tough semester—celebrating small wins, feeling proud of the journey, and enjoying the moment.',
+        image: 'images/6-shared-joy.jpg',
+        note: 'Celebrate every milestone along the way, not just the finish line.',
+        milestones: [
+          { text: 'Wrap up semester exams & projects strong', done: false },
+          { text: 'Organize a celebration dinner with close friends/family', done: false },
+          { text: 'Reflect on 2027 wins and set 2028 intentions', done: false }
+        ]
+      }
+    ];
+
+    // 24 Starter Visions (2 per category across all 12 starter categories)
+    const STARTER_IDEAS = [
+      { category: 'Career & Business', quarter: 'Q2', title: 'Land My Dream Role', scene: 'Signing my offer letter and setting up my workspace for Day 1 in a role that excites and challenges me.', milestones: ['Polish resume & portfolio', 'Complete 15 targeted applications', 'Ace final-round interviews'] },
+      { category: 'Career & Business', quarter: 'Q4', title: 'Launch a Micro-Business', scene: 'Seeing my first paying customer notification pop up for a digital product or service I built from scratch.', milestones: ['Validate problem & offer', 'Build & launch MVP', 'Acquire first 5 paying customers'] },
+      { category: 'Financial Freedom', quarter: 'Q2', title: 'Build a 3-Month Safety Net', scene: 'Checking my savings dashboard and feeling total peace of mind knowing my emergency fund is fully funded.', milestones: ['Automate monthly savings transfer', 'Cut 3 unused subscriptions', 'Hit full 3-month emergency target'] },
+      { category: 'Financial Freedom', quarter: 'Q4', title: 'Consistent Monthly Investing', scene: 'Reviewing a full year of automated, stress-free contributions compounding toward long-term independence.', milestones: ['Set up automated investment account', 'Maintain 12 consecutive monthly deposits', 'Review & rebalance at year-end'] },
+      { category: 'Education', quarter: 'Q1', title: 'Earn an Industry Certification', scene: 'Seeing the official "Passed" screen after weeks of focused labs, flashcards, and deep work.', milestones: ['Complete core study curriculum', 'Pass 2 timed mock exams', 'Schedule & pass official exam'] },
+      { category: 'Education', quarter: 'Q3', title: 'Master a High-Leverage Skill', scene: 'Confidently teaching or shipping a real project using a new technical or creative skill I started this year.', milestones: ['Follow structured 30-day sprint', 'Build 2 real-world portfolio projects', 'Publish a breakdown of what I learned'] },
+      { category: 'Travel & Adventure', quarter: 'Q3', title: 'Explore a Brand-New City', scene: 'Wandering a sunlit street market in a place I have never been before, backpack on and camera in hand.', milestones: ['Set travel budget & target dates', 'Book flights & stay', 'Create a relaxed local itinerary'] },
+      { category: 'Travel & Adventure', quarter: 'Q4', title: 'Weekend Nature Escape', scene: 'Watching the sunrise from a mountain trail or quiet coastline with zero notifications and fresh air.', milestones: ['Pick a scenic trail or cabin', 'Pack gear & invite a friend', 'Spend 48 hours completely unplugged'] },
+      { category: 'Health & Wellness', quarter: 'Q2', title: 'Cross a 10K Finish Line', scene: 'Raising my arms as I cross the finish line, feeling strong, proud, and energized by months of training.', milestones: ['Follow 10-week running plan', 'Complete a 5K pace check', 'Run official 10K race day'] },
+      { category: 'Health & Wellness', quarter: 'Q3', title: 'Consistent Sleep & Strength', scene: 'Waking up rested before my alarm and hitting 3 energizing workouts every single week.', milestones: ['Set a 10:30 PM wind-down routine', 'Log 3 workouts per week for 8 weeks', 'Track energy & recovery weekly'] },
+      { category: 'Faith & Spirituality', quarter: 'Q1', title: 'Quiet Morning Grounding', scene: 'Starting every morning with 15 minutes of stillness, prayer, or gratitude journaling before touching my phone.', milestones: ['Keep phone out of the bedroom', 'Complete 30 days of morning reflection', 'Build a peaceful daily ritual'] },
+      { category: 'Faith & Spirituality', quarter: 'Q4', title: 'Deepen Purpose & Service', scene: 'Ending the year grounded in my values, connected to a supportive spiritual community, and at peace.', milestones: ['Join a weekly reflection group', 'Read 3 foundational books', 'Journal monthly on purpose & alignment'] },
+      { category: 'Love & Relationships', quarter: 'Q2', title: 'Intentional Date Nights', scene: 'Sharing unhurried dinners and new experiences together with phones tucked away and full presence.', milestones: ['Schedule 2 dedicated dates per month', 'Try 5 new local spots or activities', 'Plan one weekend getaway'] },
+      { category: 'Love & Relationships', quarter: 'Q3', title: 'Deeper Friendships', scene: 'Hosting a cozy dinner table filled with laughter, good food, and the people who lift me up.', milestones: ['Reach out to 3 close friends weekly', 'Host a game night or dinner', 'Plan a group day trip'] },
+      { category: 'Family', quarter: 'Q2', title: 'Weekly Family Check-Ins', scene: 'Having warm, unrushed video calls or Sunday meals with family where everyone feels heard and celebrated.', milestones: ['Block a recurring weekly call', 'Capture & share family photos', 'Plan a special holiday gathering'] },
+      { category: 'Family', quarter: 'Q4', title: 'Celebrate Milestones Together', scene: 'Toasting around the dinner table with family after wrapping up a big year of hard work and growth.', milestones: ['Share key 2027 wins with family', 'Organize a celebration meal', 'Create a shared 2027 photo album'] },
+      { category: 'Home & Lifestyle', quarter: 'Q1', title: 'Calm, Focused Desk Setup', scene: 'Sitting down at a clutter-free, warmly lit workspace that makes deep focus feel effortless.', milestones: ['Declutter & organize cables', 'Upgrade lighting & ergonomics', 'Add plants and personal touches'] },
+      { category: 'Home & Lifestyle', quarter: 'Q3', title: 'Cook 3 Healthy Meals a Week', scene: 'Plating a colorful, homemade meal in a tidy kitchen with music playing in the background.', milestones: ['Collect 10 go-to 20-minute recipes', 'Prep groceries every Sunday', 'Cook at home 3x per week'] },
+      { category: 'Personal Growth', quarter: 'Q2', title: 'Read 12 Transformative Books', scene: 'Closing the final page of my 12th book of the year with a notebook full of ideas I actually applied.', milestones: ['Pick a 12-book reading list', 'Read 20 minutes every evening', 'Write a 3-bullet takeaway per book'] },
+      { category: 'Personal Growth', quarter: 'Q4', title: 'Speak with Confidence', scene: 'Stepping off a stage or wrapping up a presentation knowing I delivered my ideas clearly and calmly.', milestones: ['Practice 2-minute talks weekly', 'Deliver a lightning talk or demo', 'Gather feedback and refine'] },
+      { category: 'Community & Impact', quarter: 'Q2', title: 'Mentor a Student or Peer', scene: 'Watching someone I mentored land their first breakthrough and pay that encouragement forward.', milestones: ['Offer monthly office hours or reviews', 'Share open study guides online', 'Support 3 peers through a milestone'] },
+      { category: 'Community & Impact', quarter: 'Q4', title: 'Contribute to Open Source', scene: 'Seeing my pull requests merged and helping real builders around the world solve problems faster.', milestones: ['Identify 2 active community repos', 'Submit documentation & bug fixes', 'Ship a helpful community feature'] },
+      { category: 'Creativity', quarter: 'Q2', title: 'Ship a Creative Side Project', scene: 'Publishing a music track, design series, or interactive web build that feels unmistakably like me.', milestones: ['Block 2 hours every weekend to create', 'Share works-in-progress publicly', 'Publish the finished piece'] },
+      { category: 'Creativity', quarter: 'Q3', title: 'Document My 2027 Journey', scene: 'Looking back at a curated gallery of photos, essays, or short videos capturing my favorite moments of 2027.', milestones: ['Capture 1 meaningful moment weekly', 'Edit and organize monthly highlights', 'Publish a 2027 highlight reel'] }
+    ];
+
+    /* =========================================================================
+       2. INDEXEDDB PERSISTENCE WRAPPER & IMAGE COMPRESSOR
+       ========================================================================= */
+    const DB_NAME = 'VisionOS2027DB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'studio_state';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGet(key) {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.warn('IndexedDB read fallback:', e);
+        return null;
+      }
+    }
+
+    async function dbSet(key, value) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(value, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        flashSavedIndicator();
+      } catch (e) {
+        console.warn('IndexedDB write error:', e);
+        showToast('Could not save locally—check browser storage settings');
+      }
+    }
+
+    function flashSavedIndicator() {
+      const el = document.getElementById('saved-indicator');
+      if (!el) return;
+      el.textContent = 'Saved ✓';
+      el.style.opacity = '1';
+      el.style.transform = 'scale(1.06)';
+      setTimeout(() => { el.style.transform = 'scale(1)'; }, 220);
+    }
+
+    // Compress uploaded image via offscreen Canvas (max 1600px width, 0.85 JPEG for crisp exports)
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1600;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    let state = {
+      workspace: 'creator', // 'creator' | 'studio'
+      viewMode: 'board',    // 'board' | '3d'
+      theme: 'cyber-dark',
+      customAccent: null,
+      cardStyle: 'glass',
+      categoryFilter: 'all',
+      quarterFilter: 'all',
+      customCategories: [],
+      studioVisions: [],
+      activeDossierId: null,
+      exportFormat: 'cover'
+    };
+
+    function getActiveVisions() {
+      return state.workspace === 'creator' ? CREATOR_VISIONS : state.studioVisions;
+    }
+
+    function getAllCategories() {
+      const set = new Set([...STARTER_CATEGORIES, ...state.customCategories]);
+      getActiveVisions().forEach(v => { if (v.category) set.add(v.category); });
+      return Array.from(set);
+    }
+
+    async function persistStudio() {
+      await dbSet('app_state', {
+        theme: state.theme,
+        customAccent: state.customAccent,
+        cardStyle: state.cardStyle,
+        customCategories: state.customCategories,
+        studioVisions: state.studioVisions
+      });
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'glass-panel px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl modal-animate pointer-events-auto';
+      el.style.borderColor = 'var(--accent)';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    /* =========================================================================
+       4. WORKSPACE, VIEW MODE, THEME & CUSTOMIZATION
+       ========================================================================= */
+    function switchWorkspace(ws) {
+      state.workspace = ws;
+      state.categoryFilter = 'all';
+      state.quarterFilter = 'all';
+
+      const tabCreator = document.getElementById('tab-creator');
+      const tabStudio = document.getElementById('tab-studio');
+      const creatorBanner = document.getElementById('creator-banner');
+      const studioBanner = document.getElementById('studio-banner');
+      const primaryCTA = document.getElementById('btn-primary-cta');
+
+      if (ws === 'creator') {
+        tabCreator.style.background = 'var(--accent-soft)';
+        tabCreator.style.color = 'var(--accent)';
+        tabStudio.style.background = 'transparent';
+        tabStudio.style.color = 'var(--text-secondary)';
+        creatorBanner.classList.remove('hidden');
+        studioBanner.classList.add('hidden');
+        primaryCTA.textContent = 'Build My Vision →';
+      } else {
+        tabStudio.style.background = 'var(--accent-soft)';
+        tabStudio.style.color = 'var(--accent)';
+        tabCreator.style.background = 'transparent';
+        tabCreator.style.color = 'var(--text-secondary)';
+        creatorBanner.classList.add('hidden');
+        studioBanner.classList.remove('hidden');
+        primaryCTA.textContent = '+ Add Vision';
+      }
+
+      populateCategoryDropdowns();
+      updateFilterUI();
+      renderBoard();
+      updateTelemetry();
+      if (threeInitialized) rebuild3DNodes();
+    }
+
+    function handlePrimaryCTA() {
+      if (state.workspace === 'creator') switchWorkspace('studio');
+      else openAddModal();
+    }
+
+    async function cloneCreatorToStudio() {
+      state.studioVisions = JSON.parse(JSON.stringify(CREATOR_VISIONS)).map((v, i) => ({
+        ...v,
+        id: 's-' + Date.now() + '-' + i
+      }));
+      await persistStudio();
+      switchWorkspace('studio');
+      showToast('Cloned Creator\'s Board to your Studio!');
+    }
+
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+      const bBtn = document.getElementById('btn-view-board');
+      const dBtn = document.getElementById('btn-view-3d');
+      if (mode === 'board') {
+        document.getElementById('view-board').classList.remove('hidden');
+        document.getElementById('view-3d').classList.add('hidden');
+        bBtn.style.background = 'var(--accent-soft)';
+        bBtn.style.color = 'var(--accent)';
+        dBtn.style.background = 'transparent';
+        dBtn.style.color = 'var(--text-secondary)';
+      } else {
+        document.getElementById('view-board').classList.add('hidden');
+        document.getElementById('view-3d').classList.remove('hidden');
+        dBtn.style.background = 'var(--accent-soft)';
+        dBtn.style.color = 'var(--accent)';
+        bBtn.style.background = 'transparent';
+        bBtn.style.color = 'var(--text-secondary)';
+        if (!threeInitialized) init3DConstellation();
+        else { resize3D(); rebuild3DNodes(); }
+      }
+    }
+
+    function toggleCustomizePopover(force) {
+      const pop = document.getElementById('customize-popover');
+      if (typeof force === 'boolean') pop.classList.toggle('hidden', !force);
+      else pop.classList.toggle('hidden');
+    }
+
+    function setTheme(themeName, skipSave) {
+      state.theme = themeName;
+      document.documentElement.setAttribute('data-theme', themeName);
+      document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+        const active = btn.getAttribute('data-theme-opt') === themeName;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-subtle)';
+        btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+      });
+      if (!skipSave) persistStudio();
+      if (threeInitialized) rebuild3DNodes();
+    }
+
+    function setCustomAccent(hex, skipSave) {
+      state.customAccent = hex;
+      document.documentElement.style.setProperty('--accent', hex);
+      document.documentElement.style.setProperty('--accent-soft', hex + '26');
+      document.documentElement.style.setProperty('--accent-glow', hex + '59');
+      document.getElementById('custom-accent-picker').value = hex;
+      if (!skipSave) persistStudio();
+      if (threeInitialized) rebuild3DNodes();
+    }
+
+    function resetCustomAccent() {
+      state.customAccent = null;
+      document.documentElement.style.removeProperty('--accent');
+      document.documentElement.style.removeProperty('--accent-soft');
+      document.documentElement.style.removeProperty('--accent-glow');
+      persistStudio();
+      if (threeInitialized) rebuild3DNodes();
+      showToast('Accent reset to theme default');
+    }
+
+    function setCardStyle(styleName, skipSave) {
+      state.cardStyle = styleName;
+      document.documentElement.setAttribute('data-card-style', styleName);
+      document.querySelectorAll('.style-opt-btn').forEach(btn => {
+        const active = btn.getAttribute('data-style-opt') === styleName;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-subtle)';
+        btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+      });
+      if (!skipSave) persistStudio();
+    }
+
+    function populateCategoryDropdowns() {
+      const cats = getAllCategories();
+      const filterEl = document.getElementById('filter-category');
+      filterEl.innerHTML = '<option value="all">All Categories</option>' +
+        cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      filterEl.value = state.categoryFilter;
+
+      const newCatEl = document.getElementById('new-category');
+      newCatEl.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('') +
+        '<option value="__custom__">+ Custom Category...</option>';
+
+      const dosCatEl = document.getElementById('dossier-category-input');
+      dosCatEl.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function setCategoryFilter(val) {
+      state.categoryFilter = val;
+      renderBoard();
+    }
+
+    function setQuarterFilter(q) {
+      state.quarterFilter = q;
+      updateFilterUI();
+      renderBoard();
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll('[data-q-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-q-btn') === state.quarterFilter;
+        btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+        btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
+      });
+    }
+
+    /* =========================================================================
+       5. TELEMETRY & PINBOARD RENDERING
+       ========================================================================= */
+    function updateTelemetry() {
+      const list = getActiveVisions();
+      let total = 0, done = 0;
+      list.forEach(v => {
+        (v.milestones || []).forEach(m => { total++; if (m.done) done++; });
+      });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('telemetry-stats').textContent = `${list.length} Goals · ${done} / ${total} Milestones`;
+      document.getElementById('telemetry-percent').textContent = `${pct}%`;
+      document.getElementById('telemetry-bar').style.width = `${pct}%`;
+
+      if (state.workspace === 'studio') {
+        const pinnedCount = state.studioVisions.filter(v => v.pinned).length;
+        document.getElementById('pinned-counter').textContent = `📌 ${pinnedCount} / 6 Pinned`;
+      }
+    }
+
+    let draggedId = null;
+
+    // Analyze bottom 35% of an image to compute perceived luminance (0-255)
+    function computeBottomLuminance(img) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 16;
+        c.height = 16;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        const srcY = Math.floor((img.naturalHeight || img.height) * 0.65);
+        const srcH = Math.max(1, Math.floor((img.naturalHeight || img.height) * 0.35));
+        ctx.drawImage(img, 0, srcY, img.naturalWidth || img.width, srcH, 0, 0, 16, 16);
+        const data = ctx.getImageData(0, 0, 16, 16).data;
+        let total = 0;
+        const pixels = data.length / 4;
+        for (let i = 0; i < data.length; i += 4) {
+          total += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        }
+        return total / pixels;
+      } catch (e) {
+        return null; // CORS-protected external image fallback
+      }
+    }
+
+    function getScrimFromLuminance(lum) {
+      if (lum === null || Number.isNaN(lum)) return 0.85;
+      // Map brightness (40..220) smoothly to scrim opacity (0.55..0.92)
+      const norm = Math.max(0, Math.min(1, (lum - 40) / 180));
+      return Number((0.55 + norm * 0.37).toFixed(2));
+    }
+
+    function analyzeImageLuminance(imgEl, cardEl) {
+      if (!imgEl || !cardEl) return;
+      const lum = computeBottomLuminance(imgEl);
+      cardEl.style.setProperty('--scrim-strength', getScrimFromLuminance(lum));
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('vision-grid');
+      const emptyEl = document.getElementById('empty-studio-state');
+      const list = getActiveVisions();
+      grid.innerHTML = '';
+
+      if (state.workspace === 'studio' && list.length === 0 && state.categoryFilter === 'all') {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const filtered = list.filter(v => state.categoryFilter === 'all' || v.category === state.categoryFilter);
+
+      // INLINE CATEGORY INTEGRATION: Never show an empty category—render its 2 Starter Ideas inline
+      if (filtered.length === 0 && state.categoryFilter !== 'all') {
+        const starters = STARTER_IDEAS.filter(s => s.category === state.categoryFilter);
+        if (starters.length > 0) {
+          starters.forEach(tpl => {
+            const globalIdx = STARTER_IDEAS.indexOf(tpl);
+            const fallback = createFallbackSVG(tpl.title, tpl.category);
+            const card = document.createElement('article');
+            card.className = 'starter-inline-card overflow-hidden flex flex-col';
+            card.innerHTML = `
+              <div class="relative h-44 overflow-hidden">
+                <img src="${fallback}" alt="${tpl.title}" class="w-full h-full portrait-frame" />
+                <div class="adaptive-scrim absolute inset-0"></div>
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="badge-frosted px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold uppercase" style="color: var(--accent);">
+                    ✨ Starter Idea &middot; ${tpl.category}
+                  </span>
+                  <span class="badge-frosted px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold text-white">
+                    ${tpl.quarter}
+                  </span>
+                </div>
+                <div class="absolute bottom-3 left-4 right-4">
+                  <h3 class="card-title-shadow font-display font-bold text-lg sm:text-xl text-white leading-snug">${tpl.title}</h3>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">&ldquo;${tpl.scene}&rdquo;</p>
+                <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border-subtle);">
+                  <span class="font-mono-tech text-xs" style="color: var(--text-muted);">${tpl.milestones.length} Starter Milestones</span>
+                  <button onclick="addStarterIdea(${globalIdx}, true)"
+                          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow transition-all hover:brightness-110"
+                          style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+                    ${state.workspace === 'studio' ? '+ Add to My Board' : '+ Add to My Studio →'}
+                  </button>
+                </div>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+          return;
+        }
+      }
+
+      filtered.forEach(v => {
+        const ms = v.milestones || [];
+        const doneCount = ms.filter(m => m.done).length;
+        const pct = ms.length ? Math.round((doneCount / ms.length) * 100) : 0;
+        const quarterActive = state.quarterFilter !== 'all';
+        const quarterMatch = !quarterActive || v.quarter === state.quarterFilter;
+        const isStudio = state.workspace === 'studio';
+        const fallback = createFallbackSVG(v.title, v.category);
+
+        const card = document.createElement('article');
+        card.className = `vision-card overflow-hidden flex flex-col cursor-pointer select-none ${
+          quarterActive && !quarterMatch ? 'dimmed-quarter' : ''
+        }`;
+        if (isStudio) card.setAttribute('draggable', 'true');
+        card.dataset.id = v.id;
+
+        card.innerHTML = `
+          <div class="card-img-wrap relative h-48 overflow-hidden group">
+            <img src="${v.image || fallback}" alt="${v.title}" crossorigin="anonymous"
+                 onload="analyzeImageLuminance(this, this.closest('.vision-card'))"
+                 onerror="this.onerror=null; this.src='${fallback}';"
+                 class="w-full h-full portrait-frame transition-transform duration-500 group-hover:scale-105" />
+            <div class="adaptive-scrim absolute inset-0"></div>
+
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="badge-frosted px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold uppercase"
+                    style="color: var(--accent); border-color: var(--accent);">
+                ${v.category}
+              </span>
+              <div class="flex items-center gap-1.5">
+                ${isStudio ? `
+                  <button onclick="event.stopPropagation(); togglePin('${v.id}')" title="Pin to Board (Max 6 for Export)"
+                          class="${v.pinned ? '' : 'badge-frosted'} px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-bold transition-all"
+                          style="${v.pinned ? 'background: var(--accent); color: #070B14;' : 'color: #FFFFFF;'}">
+                    ${v.pinned ? '📌 Pinned' : 'Pin'}
+                  </button>` : ''}
+                <span class="badge-frosted px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold text-white">
+                  ${v.quarter}
+                </span>
+              </div>
+            </div>
+
+            <div class="absolute bottom-3 left-4 right-4">
+              <h3 class="card-title-shadow font-display font-bold text-lg sm:text-xl text-white leading-snug">${v.title}</h3>
+            </div>
+          </div>
+
+          <div class="card-body p-5 flex-1 flex flex-col justify-between gap-4">
+            <p class="card-scene-text text-sm leading-relaxed line-clamp-3" style="color: var(--text-secondary);">
+              &ldquo;${v.scene}&rdquo;
+            </p>
+            <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between text-xs">
+                <span class="card-meta-text font-mono-tech" style="color: var(--text-muted);">
+                  ${v.status || 'In Progress'} &middot; ${doneCount}/${ms.length}
+                </span>
+                <span class="font-mono-tech font-semibold" style="color: var(--accent);">${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-secondary);">
+                <div class="h-full rounded-full transition-all" style="width: ${pct}%; background: var(--accent);"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openDossier(v.id));
+
+        // 3D Hover Tilt
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 4.5).toFixed(2)}deg) translateY(-3px)`;
+        });
+        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+
+        // Drag & Drop (Studio only)
+        if (isStudio) {
+          card.addEventListener('dragstart', (e) => { draggedId = v.id; card.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+          card.addEventListener('dragend', () => { card.classList.remove('dragging'); document.querySelectorAll('.vision-card').forEach(c => c.classList.remove('drag-over')); });
+          card.addEventListener('dragover', (e) => { e.preventDefault(); if (draggedId && draggedId !== v.id) card.classList.add('drag-over'); });
+          card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+          card.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            if (!draggedId || draggedId === v.id) return;
+            const from = state.studioVisions.findIndex(i => i.id === draggedId);
+            const to = state.studioVisions.findIndex(i => i.id === v.id);
+            if (from > -1 && to > -1) {
+              const [moved] = state.studioVisions.splice(from, 1);
+              state.studioVisions.splice(to, 0, moved);
+              await persistStudio();
+              renderBoard();
+              if (threeInitialized) rebuild3DNodes();
+            }
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function togglePin(id) {
+      const v = state.studioVisions.find(i => i.id === id);
+      if (!v) return;
+      if (!v.pinned && state.studioVisions.filter(i => i.pinned).length >= 6) {
+        showToast('Max 6 visions can be pinned for PNG export');
+        return;
+      }
+      v.pinned = !v.pinned;
+      await persistStudio();
+      renderBoard();
+      updateTelemetry();
+    }
+
+    /* =========================================================================
+       6. UPGRADED VISION DOSSIER MODAL
+       ========================================================================= */
+    function openDossier(id) {
+      const v = getActiveVisions().find(i => i.id === id);
+      if (!v) return;
+      state.activeDossierId = id;
+      const isReadOnly = state.workspace === 'creator';
+      const fallback = createFallbackSVG(v.title, v.category);
+
+      const img = document.getElementById('dossier-img');
+      img.onerror = () => { img.onerror = null; img.src = fallback; };
+      img.src = v.image || fallback;
+
+      document.getElementById('dossier-cat-badge').textContent = v.category;
+      document.getElementById('dossier-quarter-badge').textContent = v.quarter + ' 2027';
+      document.getElementById('dossier-title-display').textContent = v.title;
+
+      document.getElementById('dossier-readonly-badge').classList.toggle('hidden', !isReadOnly);
+      document.getElementById('dossier-creator-notice').classList.toggle('hidden', !isReadOnly);
+      document.getElementById('dossier-add-milestone-row').classList.toggle('hidden', isReadOnly);
+      document.getElementById('dossier-image-tools').classList.toggle('hidden', isReadOnly);
+      document.getElementById('dossier-delete-btn').classList.toggle('hidden', isReadOnly);
+      document.getElementById('dossier-save-btn').textContent = isReadOnly ? 'Close' : 'Save Changes';
+
+      populateCategoryDropdowns();
+      document.getElementById('dossier-title-input').value = v.title;
+      document.getElementById('dossier-status-input').value = v.status || 'In Progress';
+      document.getElementById('dossier-date-input').value = v.targetDate || '';
+      document.getElementById('dossier-quarter-input').value = v.quarter || 'Q1';
+      document.getElementById('dossier-category-input').value = v.category;
+      document.getElementById('dossier-scene-input').value = v.scene;
+      document.getElementById('dossier-note-input').value = v.note || '';
+
+      ['dossier-title-input', 'dossier-status-input', 'dossier-date-input', 'dossier-quarter-input',
+       'dossier-category-input', 'dossier-scene-input', 'dossier-note-input'].forEach(elId => {
+        document.getElementById(elId).disabled = isReadOnly;
+      });
+
+      renderDossierMilestones(v, isReadOnly);
+      openModal('dossier-modal');
+    }
+
+    function renderDossierMilestones(v, isReadOnly) {
+      const list = document.getElementById('dossier-milestones');
+      list.innerHTML = '';
+      const ms = v.milestones || [];
+      const done = ms.filter(m => m.done).length;
+      const pct = ms.length ? Math.round((done / ms.length) * 100) : 0;
+      document.getElementById('dossier-progress-text').textContent = `${pct}% Complete`;
+
+      ms.forEach((m, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border';
+        row.style.background = 'var(--bg-primary)';
+        row.style.borderColor = m.done ? 'var(--accent)' : 'var(--border-subtle)';
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+            <input type="checkbox" ${m.done ? 'checked' : ''} ${isReadOnly ? 'disabled' : ''} class="w-4 h-4 accent-cyan-500 rounded" />
+            <span class="text-xs sm:text-sm ${m.done ? 'line-through opacity-60' : ''}">${m.text}</span>
+          </label>
+          ${!isReadOnly ? `<button onclick="deleteDossierMilestone(${idx})" class="text-xs text-rose-400 px-1.5 hover:opacity-80">&times;</button>` : ''}
+        `;
+        if (!isReadOnly) {
+          row.querySelector('input').addEventListener('change', async (e) => {
+            v.milestones[idx].done = e.target.checked;
+            await persistStudio();
+            renderDossierMilestones(v, false);
+            updateTelemetry();
+            renderBoard();
+            if (threeInitialized) rebuild3DNodes();
+          });
+        }
+        list.appendChild(row);
+      });
+    }
+
+    async function addDossierMilestone() {
+      const input = document.getElementById('new-milestone-input');
+      const text = input.value.trim();
+      const v = state.studioVisions.find(i => i.id === state.activeDossierId);
+      if (!text || !v) return;
+      v.milestones.push({ text, done: false });
+      input.value = '';
+      await persistStudio();
+      renderDossierMilestones(v, false);
+      updateTelemetry();
+      renderBoard();
+      if (threeInitialized) rebuild3DNodes();
+    }
+
+    async function deleteDossierMilestone(idx) {
+      const v = state.studioVisions.find(i => i.id === state.activeDossierId);
+      if (!v) return;
+      v.milestones.splice(idx, 1);
+      await persistStudio();
+      renderDossierMilestones(v, false);
+      updateTelemetry();
+      renderBoard();
+      if (threeInitialized) rebuild3DNodes();
+    }
+
+    async function handleDossierImageUpload(event) {
+      const file = event.target.files[0];
+      const v = state.studioVisions.find(i => i.id === state.activeDossierId);
+      if (!file || !v) return;
+      try {
+        const compressed = await compressImageFile(file);
+        v.image = compressed;
+        document.getElementById('dossier-img').src = compressed;
+        await persistStudio();
+        renderBoard();
+        showToast('Photo compressed & saved locally');
+      } catch (e) {
+        showToast('Could not process image');
+      }
+    }
+
+    async function saveDossierChanges() {
+      if (state.workspace === 'creator') { closeModal('dossier-modal'); return; }
+      const v = state.studioVisions.find(i => i.id === state.activeDossierId);
+      if (v) {
+        v.title = document.getElementById('dossier-title-input').value.trim() || v.title;
+        v.status = document.getElementById('dossier-status-input').value;
+        v.targetDate = document.getElementById('dossier-date-input').value;
+        v.quarter = document.getElementById('dossier-quarter-input').value;
+        v.category = document.getElementById('dossier-category-input').value;
+        v.scene = document.getElementById('dossier-scene-input').value.trim() || v.scene;
+        v.note = document.getElementById('dossier-note-input').value.trim();
+        await persistStudio();
+        renderBoard();
+        updateTelemetry();
+        if (threeInitialized) rebuild3DNodes();
+      }
+      closeModal('dossier-modal');
+    }
+
+    async function deleteActiveVision() {
+      state.studioVisions = state.studioVisions.filter(i => i.id !== state.activeDossierId);
+      await persistStudio();
+      closeModal('dossier-modal');
+      renderBoard();
+      updateTelemetry();
+      if (threeInitialized) rebuild3DNodes();
+      showToast('Vision deleted');
+    }
+
+    /* =========================================================================
+       7. ADD NEW VISION MODAL & JSON BACKUP/IMPORT
+       ========================================================================= */
+    function openAddModal() {
+      populateCategoryDropdowns();
+      document.getElementById('add-vision-form').reset();
+      document.getElementById('custom-cat-wrap').classList.add('hidden');
+      openModal('add-modal');
+    }
+
+    function toggleCustomCatInput() {
+      const isCustom = document.getElementById('new-category').value === '__custom__';
+      document.getElementById('custom-cat-wrap').classList.toggle('hidden', !isCustom);
+    }
+
+    async function submitNewVision(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-title').value.trim();
+      let category = document.getElementById('new-category').value;
+      if (category === '__custom__') {
+        const customName = document.getElementById('new-custom-category').value.trim();
+        if (!customName) { showToast('Enter a custom category name'); return; }
+        category = customName;
+        if (!state.customCategories.includes(customName)) state.customCategories.push(customName);
+      }
+      const quarter = document.getElementById('new-quarter').value;
+      const scene = document.getElementById('new-scene').value.trim();
+      const rawMs = document.getElementById('new-milestones').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const milestones = (rawMs.length ? rawMs : ['Define first step', 'Build momentum', 'Celebrate win'])
+        .map(text => ({ text, done: false }));
+
+      let imgData = null;
+      const file = document.getElementById('new-image-file').files[0];
+      if (file) {
+        try { imgData = await compressImageFile(file); } catch (_) {}
+      }
+
+      const pinnedCount = state.studioVisions.filter(v => v.pinned).length;
+      state.studioVisions.push({
+        id: 's-' + Date.now(),
+        title,
+        category,
+        quarter,
+        targetDate: '',
+        status: 'Not Started',
+        pinned: pinnedCount < 6,
+        scene,
+        image: imgData || createFallbackSVG(title, category),
+        note: '',
+        milestones
+      });
+
+      await persistStudio();
+      populateCategoryDropdowns();
+      closeModal('add-modal');
+      renderBoard();
+      updateTelemetry();
+      if (threeInitialized) rebuild3DNodes();
+      showToast(`Added "${title}" to My Vision Studio`);
+    }
+
+    function exportProjectJSON() {
+      const payload = {
+        app: 'VISION.OS // 2027',
+        exportedAt: new Date().toISOString(),
+        theme: state.theme,
+        customAccent: state.customAccent,
+        cardStyle: state.cardStyle,
+        customCategories: state.customCategories,
+        studioVisions: state.studioVisions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'VISION_OS_2027_Backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup saved! Reopen it anytime on any device.');
+    }
+
+    function importProjectJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.studioVisions)) throw new Error('Invalid backup file');
+          state.studioVisions = data.studioVisions;
+          if (data.customCategories) state.customCategories = data.customCategories;
+          if (data.theme) setTheme(data.theme, true);
+          if (data.customAccent) setCustomAccent(data.customAccent, true);
+          if (data.cardStyle) setCardStyle(data.cardStyle, true);
+          await persistStudio();
+          populateCategoryDropdowns();
+          renderBoard();
+          updateTelemetry();
+          if (threeInitialized) rebuild3DNodes();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid backup file—please select a VISION.OS .json backup');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* =========================================================================
+       7B. STARTER IDEAS LIBRARY MODAL
+       ========================================================================= */
+    function openStarterModal() {
+      const filterEl = document.getElementById('starter-cat-filter');
+      filterEl.innerHTML = '<option value="all">All 12 Categories (24 Ideas)</option>' +
+        STARTER_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      renderStarterIdeas();
+      openModal('starter-modal');
+    }
+
+    function renderStarterIdeas() {
+      const selectedCat = document.getElementById('starter-cat-filter').value;
+      const grid = document.getElementById('starter-ideas-grid');
+      const filtered = STARTER_IDEAS.filter(item => selectedCat === 'all' || item.category === selectedCat);
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const globalIdx = STARTER_IDEAS.indexOf(item);
+        return `
+          <div class="p-4 rounded-2xl border flex flex-col justify-between gap-3"
+               style="background: var(--bg-primary); border-color: var(--border-subtle);">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold uppercase"
+                      style="background: var(--accent-soft); color: var(--accent);">${item.category}</span>
+                <span class="font-mono-tech text-[10px]" style="color: var(--text-muted);">${item.quarter} 2027</span>
+              </div>
+              <h3 class="font-display font-bold text-base mb-1">${item.title}</h3>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">&ldquo;${item.scene}&rdquo;</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-subtle);">
+              <span class="font-mono-tech text-[10px]" style="color: var(--text-muted);">${item.milestones.length} Starter Milestones</span>
+              <button onclick="addStarterIdea(${globalIdx})"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold shadow transition-all hover:brightness-110"
+                      style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #070B14;">
+                + Add to Studio
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addStarterIdea(idx, switchToStudioIfCreator = false) {
+      const tpl = STARTER_IDEAS[idx];
+      if (!tpl) return;
+      const pinnedCount = state.studioVisions.filter(v => v.pinned).length;
+      state.studioVisions.push({
+        id: 's-' + Date.now() + '-' + idx,
+        title: tpl.title,
+        category: tpl.category,
+        quarter: tpl.quarter,
+        targetDate: '',
+        status: 'Not Started',
+        pinned: pinnedCount < 6,
+        scene: tpl.scene,
+        image: createFallbackSVG(tpl.title, tpl.category),
+        note: '',
+        milestones: tpl.milestones.map(text => ({ text, done: false }))
+      });
+      await persistStudio();
+      if (switchToStudioIfCreator && state.workspace === 'creator') {
+        switchWorkspace('studio');
+      } else {
+        populateCategoryDropdowns();
+        renderBoard();
+        updateTelemetry();
+        if (threeInitialized) rebuild3DNodes();
+      }
+      showToast(`Added "${tpl.title}" to My Vision Studio`);
+    }
+
+    /* =========================================================================
+       8. THREE.JS 3D SPATIAL CONSTELLATION (INNER Q1-Q2 / OUTER Q3-Q4 ORBITS)
+       ========================================================================= */
+    let threeInitialized = false;
+    let threeScene, threeCamera, threeRenderer, coreGroup, nodesGroup, starField;
+    let nodeMeshes = [];
+    let is3DRotating = true, isPointerDown = false;
+    let prevPointer = { x: 0, y: 0 };
+    let spherical = { theta: 0.4, phi: 1.2, radius: 14.5 };
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function getThemeHex(varName, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      if (val && val.startsWith('#')) return parseInt(val.slice(1), 16);
+      return fallback;
+    }
+
+    function init3DConstellation() {
+      const wrapper = document.getElementById('constellation-wrapper');
+      const canvas = document.getElementById('constellation-canvas');
+
+      threeScene = new THREE.Scene();
+      threeCamera = new THREE.PerspectiveCamera(50, wrapper.clientWidth / wrapper.clientHeight, 0.1, 1000);
+      threeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+
+      threeScene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const p1 = new THREE.PointLight(0xffffff, 1.8, 50);
+      p1.position.set(10, 10, 10);
+      threeScene.add(p1);
+
+      const starGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(650 * 3);
+      for (let i = 0; i < pos.length; i++) pos[i] = (Math.random() - 0.5) * 75;
+      starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94A3B8, size: 0.12, transparent: true, opacity: 0.7 }));
+      threeScene.add(starField);
+
+      coreGroup = new THREE.Group();
+      threeScene.add(coreGroup);
+      nodesGroup = new THREE.Group();
+      threeScene.add(nodesGroup);
+
+      rebuild3DNodes();
+      update3DCameraPosition();
+      attach3DInteractions(canvas);
+      threeInitialized = true;
+      animate3D();
+    }
+
+    function rebuild3DNodes() {
+      if (!nodesGroup || !coreGroup) return;
+      while (nodesGroup.children.length) nodesGroup.remove(nodesGroup.children[0]);
+      while (coreGroup.children.length) coreGroup.remove(coreGroup.children[0]);
+      nodeMeshes = [];
+
+      const accent1 = getThemeHex('--accent', 0x06B6D4);
+      const accent2 = getThemeHex('--accent-2', 0xF59E0B);
+
+      // Central Core
+      coreGroup.add(new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.3, 1),
+        new THREE.MeshStandardMaterial({ color: accent1, wireframe: true, emissive: accent1, emissiveIntensity: 0.45 })
+      ));
+
+      // Functional Orbital Rings: Inner (4.2) = Q1-Q2, Outer (7.2) = Q3-Q4
+      const innerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(4.2, 0.025, 16, 100),
+        new THREE.MeshBasicMaterial({ color: accent1, transparent: true, opacity: 0.35 })
+      );
+      innerRing.rotation.x = Math.PI / 2;
+      nodesGroup.add(innerRing);
+
+      const outerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(7.2, 0.025, 16, 120),
+        new THREE.MeshBasicMaterial({ color: accent2, transparent: true, opacity: 0.35 })
+      );
+      outerRing.rotation.x = Math.PI / 2;
+      nodesGroup.add(outerRing);
+
+      const labelsContainer = document.getElementById('constellation-labels');
+      labelsContainer.innerHTML = '';
+
+      const list = getActiveVisions();
+      const innerItems = list.filter(v => v.quarter === 'Q1' || v.quarter === 'Q2');
+      const outerItems = list.filter(v => v.quarter !== 'Q1' && v.quarter !== 'Q2');
+
+      const placeOrbit = (items, radius, colorHex) => {
+        items.forEach((v, i) => {
+          const angle = (i / Math.max(items.length, 1)) * Math.PI * 2;
+          const x = Math.cos(angle) * radius;
+          const z = Math.sin(angle) * radius;
+          const y = Math.sin(angle * 2) * 0.5;
+
+          const ms = v.milestones || [];
+          const pct = ms.length ? ms.filter(m => m.done).length / ms.length : 0;
+          const scale = 0.88 + pct * 0.38;
+          const emissiveInt = 0.28 + pct * 0.85;
+
+          const mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.52, 24, 24),
+            new THREE.MeshStandardMaterial({
+              color: colorHex, emissive: colorHex, emissiveIntensity: emissiveInt, roughness: 0.25, metalness: 0.2
+            })
+          );
+          mesh.position.set(x, y, z);
+          mesh.scale.setScalar(scale);
+          mesh.userData = { visionId: v.id };
+
+          const halo = new THREE.Mesh(
+            new THREE.RingGeometry(0.68, 0.78, 32),
+            new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.4 + pct * 0.5 })
+          );
+          mesh.add(halo);
+          nodesGroup.add(mesh);
+
+          const label = document.createElement('button');
+          label.className = 'node-label-3d';
+          label.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:#${colorHex.toString(16).padStart(6,'0')}"></span><span>${v.title}</span><span class="font-mono-tech text-[10px] opacity-70">${Math.round(pct*100)}%</span>`;
+          label.addEventListener('click', (e) => { e.stopPropagation(); openDossier(v.id); });
+          labelsContainer.appendChild(label);
+
+          nodeMeshes.push({ mesh, halo, label });
+        });
+      };
+
+      placeOrbit(innerItems, 4.2, accent1);
+      placeOrbit(outerItems, 7.2, accent2);
+    }
+
+    function update3DCameraPosition() {
+      threeCamera.position.x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      threeCamera.position.y = spherical.radius * Math.cos(spherical.phi);
+      threeCamera.position.z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      threeCamera.lookAt(0, 0, 0);
+    }
+
+    function attach3DInteractions(canvas) {
+      let dragDist = 0;
+      const down = (x, y) => { isPointerDown = true; dragDist = 0; prevPointer = { x, y }; };
+      const move = (x, y) => {
+        if (!isPointerDown) return;
+        const dx = x - prevPointer.x, dy = y - prevPointer.y;
+        dragDist += Math.abs(dx) + Math.abs(dy);
+        spherical.theta -= dx * 0.007;
+        spherical.phi = Math.max(0.35, Math.min(Math.PI - 0.35, spherical.phi - dy * 0.007));
+        prevPointer = { x, y };
+        update3DCameraPosition();
+      };
+      const up = (x, y) => {
+        if (isPointerDown && dragDist < 6) {
+          const r = canvas.getBoundingClientRect();
+          pointerNDC.x = ((x - r.left) / r.width) * 2 - 1;
+          pointerNDC.y = -((y - r.top) / r.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, threeCamera);
+          const hits = raycaster.intersectObjects(nodeMeshes.map(n => n.mesh));
+          if (hits.length) openDossier(hits[0].object.userData.visionId);
+        }
+        isPointerDown = false;
+      };
+      canvas.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', e => up(e.clientX, e.clientY));
+      canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchend', e => { if (e.changedTouches.length === 1) up(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        spherical.radius = Math.max(8, Math.min(24, spherical.radius + e.deltaY * 0.01));
+        update3DCameraPosition();
+      }, { passive: false });
+    }
+
+    function toggle3DRotation() {
+      is3DRotating = !is3DRotating;
+      document.getElementById('btn-3d-rotate').textContent = is3DRotating ? '⏸ Pause Orbit' : '▶ Resume Orbit';
+    }
+
+    function reset3DCamera() {
+      spherical = { theta: 0.4, phi: 1.2, radius: 14.5 };
+      update3DCameraPosition();
+    }
+
+    function resize3D() {
+      if (!threeRenderer || !threeCamera) return;
+      const w = document.getElementById('constellation-wrapper');
+      if (!w.clientWidth || !w.clientHeight) return;
+      threeCamera.aspect = w.clientWidth / w.clientHeight;
+      threeCamera.updateProjectionMatrix();
+      threeRenderer.setSize(w.clientWidth, w.clientHeight);
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (state.viewMode !== '3d') return;
+      if (coreGroup) { coreGroup.rotation.y += 0.004; coreGroup.rotation.x += 0.002; }
+      if (is3DRotating && !isPointerDown) { spherical.theta += 0.002; update3DCameraPosition(); }
+      const w = document.getElementById('constellation-wrapper');
+      nodeMeshes.forEach(({ mesh, halo, label }) => {
+        halo.lookAt(threeCamera.position);
+        const p = mesh.position.clone().project(threeCamera);
+        label.style.left = `${(p.x * 0.5 + 0.5) * w.clientWidth}px`;
+        label.style.top = `${(-p.y * 0.5 + 0.5) * w.clientHeight}px`;
+        label.style.opacity = p.z < 1 ? '1' : '0';
+        label.style.pointerEvents = p.z < 1 ? 'auto' : 'none';
+      });
+      threeRenderer.render(threeScene, threeCamera);
+    }
+
+    /* =========================================================================
+       9. BUILT-IN PNG EXPORT STUDIO
+       ========================================================================= */
+    const EXPORT_CONFIGS = {
+      cover:     { w: 1200, h: 800,  cols: 3, rows: 2, topPad: 150, file: 'VISION_OS_2027_Cover_3x2.png' },
+      social:    { w: 1080, h: 1350, cols: 2, rows: 3, topPad: 200, file: 'VISION_OS_2027_Social_4x5.png' },
+      wallpaper: { w: 1080, h: 2340, cols: 2, rows: 3, topPad: 540, file: 'VISION_OS_2027_Wallpaper.png' }
+    };
+
+    function openExportModal() {
+      openModal('export-modal');
+      renderExportPreview(state.exportFormat);
+    }
+
+    function loadImageSafe(src) {
+      return new Promise(resolve => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function renderExportPreview(fmt) {
+      state.exportFormat = fmt;
+      document.querySelectorAll('.export-fmt-btn').forEach(btn => {
+        const active = btn.getAttribute('data-export-fmt') === fmt;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-subtle)';
+        btn.style.background = active ? 'var(--accent-soft)' : 'var(--bg-primary)';
+      });
+
+      const cfg = EXPORT_CONFIGS[fmt];
+      const canvas = document.getElementById('export-preview-canvas');
+      canvas.width = cfg.w;
+      canvas.height = cfg.h;
+      const ctx = canvas.getContext('2d');
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--bg-primary').trim() || '#070B14';
+      const cardBg = cs.getPropertyValue('--bg-secondary').trim() || '#0E1628';
+      const textP = cs.getPropertyValue('--text-primary').trim() || '#F8FAFC';
+      const textS = cs.getPropertyValue('--text-secondary').trim() || '#94A3B8';
+      const accent = cs.getPropertyValue('--accent').trim() || '#06B6D4';
+      const accent2 = cs.getPropertyValue('--accent-2').trim() || '#F59E0B';
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cfg.w, cfg.h);
+
+      const padX = 54;
+      const headerY = fmt === 'wallpaper' ? 420 : 72;
+      ctx.fillStyle = accent;
+      ctx.font = '600 18px "JetBrains Mono", monospace';
+      ctx.fillText('VISION.OS // 2027', padX, headerY);
+      ctx.fillStyle = textP;
+      ctx.font = '700 44px "Space Grotesk", sans-serif';
+      ctx.fillText(state.workspace === 'creator' ? "CREATOR'S 2027 BOARD" : 'MY 2027 VISION BOARD', padX, headerY + 48);
+
+      const active = getActiveVisions();
+      const pinned = active.filter(v => v.pinned);
+      const items = (pinned.length ? pinned : active).slice(0, 6);
+      const loaded = await Promise.all(items.map(v => loadImageSafe(v.image)));
+
+      const gap = 24;
+      const availW = cfg.w - padX * 2;
+      const availH = cfg.h - cfg.topPad - 60;
+      const cardW = (availW - gap * (cfg.cols - 1)) / cfg.cols;
+      const cardH = (availH - gap * (cfg.rows - 1)) / cfg.rows;
+
+      items.forEach((v, idx) => {
+        const col = idx % cfg.cols;
+        const row = Math.floor(idx / cfg.cols);
+        const x = padX + col * (cardW + gap);
+        const y = cfg.topPad + row * (cardH + gap);
+
+        ctx.save();
+        roundRectPath(ctx, x, y, cardW, cardH, 20);
+        ctx.fillStyle = cardBg;
+        ctx.fill();
+        ctx.clip();
+
+        const imgH = cardH * 0.58;
+        const img = loaded[idx];
+        let scrimAlpha = 0.85;
+        if (img) {
+          // Top-weighted (20%) portrait-safe cropping math
+          const s = Math.max(cardW / img.width, imgH / img.height);
+          const drawW = img.width * s;
+          const drawH = img.height * s;
+          const dx = x + (cardW - drawW) / 2;
+          const dy = y + (imgH - drawH) * 0.2;
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+          scrimAlpha = getScrimFromLuminance(computeBottomLuminance(img));
+        } else {
+          ctx.fillStyle = accent;
+          ctx.fillRect(x, y, cardW, imgH);
+        }
+
+        const grad = ctx.createLinearGradient(x, y, x, y + imgH);
+        grad.addColorStop(0, 'rgba(7,11,20,0.22)');
+        grad.addColorStop(0.55, `rgba(7,11,20,${(scrimAlpha * 0.45).toFixed(2)})`);
+        grad.addColorStop(1, `rgba(7,11,20,${scrimAlpha})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, cardW, imgH);
+
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 20px "Space Grotesk", sans-serif';
+        ctx.fillText(v.title.slice(0, 26), x + 16, y + imgH - 14);
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = textS;
+        ctx.font = '400 13px "Inter", sans-serif';
+        const words = v.scene.split(' ');
+        let l1 = '', l2 = '';
+        for (const w of words) {
+          if (ctx.measureText(l1 + w).width < cardW - 32) l1 += w + ' ';
+          else if (ctx.measureText(l2 + w).width < cardW - 40) l2 += w + ' ';
+        }
+        ctx.fillText(l1.trim(), x + 16, y + imgH + 26);
+        ctx.fillText(l2.trim() + (words.length > 10 ? '...' : ''), x + 16, y + imgH + 45);
+
+        ctx.fillStyle = (v.quarter === 'Q1' || v.quarter === 'Q2') ? accent : accent2;
+        ctx.fillRect(x, y + cardH - 5, cardW, 5);
+        ctx.restore();
+
+        roundRectPath(ctx, x, y, cardW, cardH, 20);
+        ctx.strokeStyle = accent + '55';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      document.getElementById('export-status').textContent = `Rendered ${cfg.w} × ${cfg.h} px (${items.length} scenes)`;
+    }
+
+    function downloadExportPNG() {
+      const canvas = document.getElementById('export-preview-canvas');
+      const cfg = EXPORT_CONFIGS[state.exportFormat];
+      try {
+        const a = document.createElement('a');
+        a.download = cfg.file;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast(`Downloaded ${cfg.file}`);
+      } catch (e) {
+        showToast('Export blocked by external image CORS—upload a local photo to export');
+      }
+    }
+
+    /* =========================================================================
+       10. MODAL HELPERS & INITIALIZATION
+       ========================================================================= */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    window.addEventListener('resize', () => {
+      if (threeInitialized && state.viewMode === '3d') resize3D();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['dossier-modal', 'add-modal', 'export-modal', 'starter-modal'].forEach(closeModal);
+        toggleCustomizePopover(false);
+      }
+    });
+
+    window.onload = async function () {
+      const saved = await dbGet('app_state');
+      if (saved) {
+        if (Array.isArray(saved.studioVisions)) state.studioVisions = saved.studioVisions;
+        if (Array.isArray(saved.customCategories)) state.customCategories = saved.customCategories;
+        if (saved.theme) state.theme = saved.theme;
+        if (saved.cardStyle) state.cardStyle = saved.cardStyle;
+        if (saved.customAccent) state.customAccent = saved.customAccent;
+      }
+
+      setTheme(state.theme, true);
+      if (state.customAccent) setCustomAccent(state.customAccent, true);
+      setCardStyle(state.cardStyle, true);
+      switchViewMode('board');
+      switchWorkspace('creator');
+    };
+  </script>
+</body>
+</html>
